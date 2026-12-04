@@ -27,10 +27,21 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 ## Waiting room (`/waitingRoom`)
 
 - The ban picker grid gets the same look as the box: ADA portraits, 80px cards with rarity gradient/border,
-  dark panel. ADA's blue/red corner badges become a pill under each card: blue half = player 1, red half =
-  player 2 (constellation or cost, following ADA's own "C0 / Pts" switch; "–" if that player lacks the character).
+  dark panel. ADA's blue/red corner badges become two pills under each card, blue half = player 1, red half =
+  player 2 ("–" if that player lacks the character): constellations (`C2 | C6`) and costs (`30 | 100`).
+- Costs use the active sheet like the box: `c<constellation>` + `lvl95`/`lvl100` (ADA shows the level as a second
+  badge above 90). Constellations are remembered while ADA's "C0 / Pts" switch shows them, so both pills stay
+  filled in "Pts" mode. The room's sheet isn't in the page, so the active sheet is used (ADA has one).
 - Selected cards get ADA's selection colour as a border + glow; unselectable ones are dimmed.
   Order is ADA's own (its sort button and J1/J2 filter still work).
+
+## Draft (`/draft`)
+
+- The pick/ban grid is the same picker as in the waiting room and gets the same cards and blue/red pill.
+- Picks in the side columns: ADA's portrait in a rarity-bordered card instead of the zoomed splash art,
+  with a `C2` (or `C6 · 100`) pill in the player's colour and the cost under it (mirrored for player 2);
+  empty slots are dashed.
+- Ban slots at the top: rounded, with the rarity border and gradient.
 
 Only ada.aspig.gg / api.aspig.gg are contacted, with your existing ADA login cookie.
 

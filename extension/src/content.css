@@ -277,8 +277,129 @@
 .bada-pmeta .bada-pv2 {
   color: #ec8a6f;
 }
+.bada-pmeta .bada-hidden {
+  visibility: hidden;
+}
 .bada-pmeta .bada-absent {
   color: color-mix(in srgb, var(--bada-text) 30%, transparent);
+}
+
+/* ---------- Draft: pick columns ---------- */
+.bada-pickcol {
+  gap: 6px !important;
+}
+.bada-pslot {
+  position: relative !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+  border: 1px solid color-mix(in srgb, var(--bada-border) 70%, transparent) !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--bada-canvas) 70%, transparent) !important;
+}
+.bada-pslot:not(:has(img)) {
+  border-style: dashed !important;
+  background: color-mix(in srgb, var(--bada-canvas) 40%, transparent) !important;
+}
+.bada-pslot.bada-p2 {
+  justify-content: flex-end !important;
+}
+/* The picked character: a portrait card like the box/picker ones. */
+.bada-dcard {
+  --rc: var(--bada-border);
+  position: static !important;
+  flex: none !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  height: 100% !important;
+  aspect-ratio: 1;
+  overflow: hidden !important;
+  border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--rc) 60%, var(--bada-surface)), var(--bada-surface)) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 18%, transparent) !important;
+}
+.bada-dcard.bada-r5,
+.bada-bslot.bada-r5 {
+  --rc: #efb16e;
+}
+.bada-dcard.bada-r4,
+.bada-bslot.bada-r4 {
+  --rc: #ac87e8;
+}
+.bada-dcard > img {
+  position: static !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 0 !important;
+  transform: none !important;
+}
+/* ADA's badges on a pick are replaced by our pills beside the portrait. */
+.bada-dbadge {
+  display: none !important;
+}
+.bada-dcost {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.bada-p1 .bada-dcost {
+  right: 8px;
+}
+.bada-p2 .bada-dcost {
+  left: 8px;
+}
+.bada-dpill {
+  box-sizing: border-box;
+  min-width: 34px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--bada-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bada-canvas) 90%, transparent);
+  color: var(--bada-text);
+  font: 500 12px/18px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.bada-dpill.bada-hidden {
+  display: none;
+}
+.bada-p1 .bada-dcons {
+  color: #5fb4e6;
+}
+.bada-p2 .bada-dcons {
+  color: #ec8a6f;
+}
+
+/* ---------- Draft: ban slots ---------- */
+.bada-bslot {
+  --rc: var(--bada-border);
+  overflow: hidden !important;
+  border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--rc) 60%, var(--bada-surface)), var(--bada-surface)) !important;
+}
+.bada-bslot > img {
+  border-radius: 0 !important;
+}
+.bada-bbadge {
+  border-radius: 0 0 6px 0 !important;
+}
+.bada-bbadge,
+.bada-bbadge * {
+  font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
 
 /* ---------- Synergies tab ---------- */

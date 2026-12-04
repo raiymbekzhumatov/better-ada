@@ -361,12 +361,69 @@
 
   // ---------- Waiting room: the ban picker grid ----------
   // ADA's picker card: motion.div > button > Stack > [P1 badge][P2 badge] img(profile.png).
-  // Badges are told apart by ADA's player colours (blue = player 1, red = player 2); they show a
-  // constellation or a cost depending on ADA's own "C0" switch, so we just copy their text.
+  // Badges are told apart by ADA's player colours (blue = player 1, red = player 2). They show a
+  // constellation, or the sheet cost when ADA's "C0 / Pts" switch is on "Pts". Constellations are
+  // remembered while they're shown (the default), so both can be shown under the card.
   const P1_BADGE = 'rgb(12, 107, 159)';
   const P2_BADGE = 'rgb(167, 53, 27)';
+  const roomCons = new Map(); // name -> { p1, p2 } constellations seen in this room
+
+  // The room's sheet isn't in the page; ADA has one active sheet in practice, so use the active one.
+  function syncRoomSheet() {
+    const id = sheets[0]?.id ?? null;
+    if (id === activeSheetId) return;
+    activeSheetId = id;
+    activeSheet = null;
+    if (id === null) return;
+    loadSheet(id)
+      .then((s) => {
+        if (activeSheetId === id) {
+          activeSheet = s;
+          schedule();
+        }
+      })
+      .catch((e) => console.warn('[Better ADA] sheet:', e));
+  }
+
+  // ADA's "C0 / Pts" switch: the labels are CSS content on its track (::before "C0", ::after "Pts");
+  // checked = costs ("Pts").
+  function pickerShowsCosts() {
+    for (const sw of document.querySelectorAll('.MuiSwitch-root')) {
+      const track = sw.querySelector('.MuiSwitch-track');
+      if (!track || getComputedStyle(track, '::before').content !== '"C0"') continue;
+      return !!sw.querySelector('input[type="checkbox"]')?.checked;
+    }
+    return false;
+  }
+
+  // Sheet cost like on the box page: c<constellation> + lvl95 / lvl100.
+  function sheetCost(name, constellation, level = 90) {
+    if (!activeSheet || constellation === null || constellation === undefined || Number.isNaN(constellation)) return null;
+    const row = activeSheet.rows.get(name);
+    if (!row) return 0;
+    let cost = row[`c${constellation}`] ?? 0;
+    if (level === 95) cost += row.lvl95 ?? 0;
+    if (level === 100) cost += row.lvl100 ?? 0;
+    return cost;
+  }
+
+  // ADA's per-player badges on a draft card: the first is the constellation (or the cost in "Pts"
+  // mode), a second one of the same colour is the level when it's above 90.
+  function readPlayerBadges(container, skip, cls) {
+    const bySide = { p1: [], p2: [] };
+    for (const badge of container.children) {
+      if (badge === skip || badge.tagName !== 'DIV') continue;
+      setClass(badge, cls, true);
+      const bg = getComputedStyle(badge).backgroundColor;
+      const side = bg === P1_BADGE ? 'p1' : bg === P2_BADGE ? 'p2' : null;
+      if (side) bySide[side].push(badge.textContent.trim());
+    }
+    const level = (k) => parseInt(bySide[k][1], 10) || 90;
+    return { first: { p1: bySide.p1[0] ?? null, p2: bySide.p2[0] ?? null }, level: { p1: level('p1'), p2: level('p2') } };
+  }
 
   function applyPicker() {
+    const showsCosts = pickerShowsCosts();
     for (const img of document.querySelectorAll('img')) {
       if (!isProfileImg(img)) continue;
       const stack = img.parentElement;
@@ -391,53 +448,152 @@
       if (selected && btn.style.getPropertyValue('--bada-sel') !== selColor) btn.style.setProperty('--bada-sel', selColor);
       setClass(btn, 'bada-pdisabled', /grayscale\(1\)/.test(btnStyle.filter) || btn.disabled);
 
-      const values = { p1: null, p2: null };
-      for (const badge of stack.children) {
-        if (badge === img || badge.tagName !== 'DIV') continue;
-        setClass(badge, 'bada-pbadge', true);
-        const bg = getComputedStyle(badge).backgroundColor;
-        if (bg === P1_BADGE) values.p1 = badge.textContent.trim();
-        else if (bg === P2_BADGE) values.p2 = badge.textContent.trim();
+      const { first, level } = readPlayerBadges(stack, img, 'bada-pbadge');
+      let cons;
+      if (showsCosts) {
+        cons = roomCons.get(name) ?? { p1: null, p2: null };
+      } else {
+        cons = first;
+        roomCons.set(name, first);
+      }
+      // Cost with the level surcharge when the constellation is known; in "Pts" mode without a
+      // remembered constellation, ADA's own (level-less) number.
+      const costs = {};
+      for (const k of ['p1', 'p2']) {
+        if (cons[k] !== null) costs[k] = sheetCost(name, Number(cons[k]), level[k]);
+        else costs[k] = showsCosts && first[k] !== null ? Number(first[k]) : null;
       }
 
       updatePortrait(img);
-      updatePickerMeta(item, values);
+      updatePickerMeta(item, cons, costs);
     }
   }
 
-  // "2 | 6" pill under a picker card: blue half = player 1, red half = player 2, "–" when absent.
-  function updatePickerMeta(item, values) {
+  function pillHalves(cls) {
+    const pill = document.createElement('div');
+    pill.className = `bada-params ${cls}`;
+    pill.append(
+      Object.assign(document.createElement('span'), { className: 'bada-pv bada-pv1' }),
+      document.createElement('i'),
+      Object.assign(document.createElement('span'), { className: 'bada-pv bada-pv2' })
+    );
+    return pill;
+  }
+
+  // Two pills under a picker card, like the box: "C2 | C6" and the costs "30 | 100".
+  // Blue half = player 1, red half = player 2, "–" when that player doesn't have the character.
+  function updatePickerMeta(item, cons, costs) {
     let meta = item.querySelector(':scope > .bada-meta');
-    if (!meta) {
+    if (!meta || !meta.querySelector('.bada-pcost')) {
+      meta?.remove();
       meta = document.createElement('div');
       meta.className = 'bada-meta bada-pmeta';
-      const pill = document.createElement('div');
-      pill.className = 'bada-params';
-      pill.append(
-        Object.assign(document.createElement('span'), { className: 'bada-pv bada-pv1' }),
-        document.createElement('i'),
-        Object.assign(document.createElement('span'), { className: 'bada-pv bada-pv2' })
-      );
-      meta.append(pill);
+      meta.append(pillHalves('bada-pcons'), pillHalves('bada-pcost'));
       item.appendChild(meta);
     }
-    for (const [key, cls] of [
-      ['p1', '.bada-pv1'],
-      ['p2', '.bada-pv2'],
-    ]) {
-      const el = meta.querySelector(cls);
-      const text = values[key] ?? '–';
-      if (el.textContent !== text) el.textContent = text;
-      setClass(el, 'bada-absent', values[key] === null);
+    const fill = (pillCls, vals, fmt) => {
+      for (const [key, cls] of [
+        ['p1', '.bada-pv1'],
+        ['p2', '.bada-pv2'],
+      ]) {
+        const el = meta.querySelector(`${pillCls} ${cls}`);
+        const v = vals[key];
+        const text = v === null || v === undefined ? '–' : fmt(v);
+        if (el.textContent !== text) el.textContent = text;
+        setClass(el, 'bada-absent', v === null || v === undefined);
+      }
+    };
+    fill('.bada-pcons', cons, (v) => `C${v}`);
+    setClass(meta.querySelector('.bada-pcost'), 'bada-hidden', !settings.costLabel);
+    fill('.bada-pcost', costs, (v) => String(v));
+  }
+
+  // ---------- Draft: pick columns and ban slots ----------
+  // Pick slot: column Stack > slot div > Paper > [constellation badge] img(splash.png, zoomed 2x).
+  // Ban slot: small Paper > [P1/P2 badges] img(thumb.png).
+  const SPLASH_RE = /\/assets\/genshin\/characters\/([^/]+)\/splash\.png/;
+
+  function rarityOf(name) {
+    return settings.colors ? adaChars.get(name)?.rarity ?? 0 : 0;
+  }
+
+  function markRarity(el, name) {
+    const r = rarityOf(name);
+    setClass(el, 'bada-r5', r === 5);
+    setClass(el, 'bada-r4', r === 4);
+  }
+
+  function applyDraftSlots() {
+    for (const img of document.querySelectorAll('img')) {
+      if (img.closest('.bada-pgrid, .bada-syn-root')) continue;
+      const splash = img.src.match(SPLASH_RE);
+      const thumb = !splash && img.src.match(CARD_IMG_RE);
+      if (!splash && !(thumb && thumb[2] === 'thumb')) continue;
+      const name = decodeURIComponent((splash ?? thumb)[1]);
+      const paper = img.parentElement;
+      if (!paper) continue;
+
+      if (splash || paper.classList.contains('bada-dcard')) {
+        // Pick: portrait card + our "C6 · 100" and cost pills in the player's colour, mirrored for
+        // player 2. ADA's own badges (constellation, then level above 90) are read and hidden.
+        const slot = paper.parentElement;
+        setClass(slot, 'bada-pslot', true);
+        setClass(slot?.parentElement, 'bada-pickcol', true);
+        setClass(paper, 'bada-dcard', true);
+        markRarity(paper, name);
+        const { first, level } = readPlayerBadges(paper, img, 'bada-dbadge');
+        let side = first.p1 !== null ? 1 : first.p2 !== null ? 2 : 0;
+        // No badge (or ADA's own colours changed): fall back to which half of the screen it's on.
+        if (!side) side = paper.getBoundingClientRect().left < innerWidth / 2 ? 1 : 2;
+        setClass(slot, 'bada-p1', side === 1);
+        setClass(slot, 'bada-p2', side === 2);
+        const key = side === 1 ? 'p1' : 'p2';
+        const constellation = first[key] === null ? null : parseInt(first[key], 10);
+        const lvl = level[key];
+        const cost = sheetCost(name, constellation, lvl);
+
+        let info = slot.querySelector(':scope > .bada-dcost');
+        if (!info) {
+          info = document.createElement('div');
+          info.className = 'bada-dcost';
+          info.append(
+            Object.assign(document.createElement('span'), { className: 'bada-dpill bada-dcons' }),
+            Object.assign(document.createElement('span'), { className: 'bada-dpill bada-dprice' })
+          );
+          slot.appendChild(info);
+        }
+        const consText = constellation === null || Number.isNaN(constellation) ? '' : `C${constellation}${lvl > 90 ? ` · ${lvl}` : ''}`;
+        const consEl = info.querySelector('.bada-dcons');
+        if (consEl.textContent !== consText) consEl.textContent = consText;
+        setClass(consEl, 'bada-hidden', !consText);
+        const priceEl = info.querySelector('.bada-dprice');
+        const showCost = settings.costLabel && cost !== null;
+        const priceText = showCost ? String(cost) : '';
+        if (priceEl.textContent !== priceText) priceEl.textContent = priceText;
+        setClass(priceEl, 'bada-hidden', !showCost);
+        if (settings.portraits && splash) img.src = img.src.replace('/splash.png', '/thumb.png');
+      } else {
+        // Ban slot (small square with a portrait).
+        setClass(paper, 'bada-bslot', true);
+        markRarity(paper, name);
+        for (const badge of paper.children) if (badge !== img && badge.tagName === 'DIV') setClass(badge, 'bada-bbadge', true);
+      }
+    }
+    // Mark the empty pick slots of known pick columns too (they have no image yet).
+    for (const col of document.querySelectorAll('.bada-pickcol')) {
+      // (the <hr> between the two pick phases is not a slot)
+      for (const slot of col.children) setClass(slot, 'bada-pslot', slot.tagName !== 'HR');
     }
   }
 
   function apply() {
     scheduled = false;
     applyCardSize();
-    if (location.pathname.startsWith('/waitingRoom')) {
+    if (location.pathname.startsWith('/waitingRoom') || location.pathname.startsWith('/draft')) {
       ensureSynergyTab(false);
+      syncRoomSheet();
       applyPicker();
+      if (location.pathname.startsWith('/draft')) applyDraftSlots();
       return;
     }
     if (!location.pathname.startsWith('/box')) {
@@ -508,7 +664,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta';
+    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost';
     const relevant = mutations.some((m) => {
       const t = m.target;
       if (!(t instanceof Element)) return !t.parentElement?.closest(OURS);
