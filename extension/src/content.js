@@ -3,7 +3,10 @@
  * Costs come from ADA's own balancing sheets (api.aspig.gg/sheet/:id), using the
  * sheet picked in the box page's dropdown (or the first active sheet on "Ma box").
  *  - order: cost (desc) → rarity (desc) → element → name; no cost counts as -1
- *  - cost = c<constellation> + lvl95 (level 95) / lvl100 (level 100)
+ *  - base = c<constellation> + lvl95 (level 95) / lvl100 (level 100)
+ *  - synergy: when both characters are in the box (and not marked unavailable) at or above their
+ *    constellation thresholds, the box score gets valueA + valueB (same as ADA's /box/score)
+ *  - card cost = base + every active synergy it's part of = what toggling it changes in the score
  *  - cost label under every owned card
  */
 (() => {
@@ -17,9 +20,9 @@
   let settings = { ...BADA_DEFAULTS };
   let adaChars = new Map(); // name -> { rarity, element }
   let sheets = []; // [{ id, name }]
-  const sheetCache = new Map(); // id -> Promise<Map<name, row>>
+  const sheetCache = new Map(); // id -> Promise<{ rows: Map<name, row>, synergies: [] }>
   let activeSheetId = null;
-  let activeSheet = null; // Map<name, row> | null
+  let activeSheet = null; // { rows, synergies } | null
   let scheduled = false;
 
   async function getJson(path) {
@@ -32,7 +35,11 @@
     if (!sheetCache.has(id)) {
       sheetCache.set(
         id,
-        getJson(`/sheet/${id}`).then((s) => new Map((s.characters ?? []).map((row) => [row.character?.name, row])))
+        getJson(`/sheet/${id}`).then((s) => ({
+          name: String(s.name ?? ''),
+          rows: new Map((s.characters ?? []).map((row) => [row.character?.name, row])),
+          synergies: (s.synergies ?? []).filter((x) => x.available !== false && x.characterA && x.characterB),
+        }))
       );
     }
     return sheetCache.get(id);
@@ -67,7 +74,7 @@
 
   function costOf(name, constellation, level) {
     if (!activeSheet || constellation === undefined) return undefined;
-    const row = activeSheet.get(name);
+    const row = activeSheet.rows.get(name);
     if (!row) return 0; // ADA stores only non-zero rows
     let cost = row[`c${constellation}`] ?? 0;
     if (level === 95) cost += row.lvl95 ?? 0;
@@ -95,17 +102,190 @@
       constellation = Math.max(0, selected - 1);
     }
     const level = parseInt(item.querySelector('.MuiSelect-select')?.textContent ?? '', 10) || 90;
-    return { name, owned, constellation, level };
+    // Red "do not disturb" mark = excluded from the selected sheet's box.
+    const unavailable = !!item.querySelector('svg[data-testid="DoNotDisturbIcon"]');
+    return { name, owned, constellation, level, unavailable };
+  }
+
+  // Adds to each card's cost the synergies it takes part in. A card's own "unavailable" mark is
+  // ignored for its label (so it shows what re-enabling it adds); partners must be available.
+  function addSynergies(cards) {
+    if (!activeSheet) return;
+    const byName = new Map(cards.map((c) => [c.name, c]));
+    const meets = (c, side) => c?.owned && c.constellation >= (side.constellationThreshold ?? 0);
+    for (const s of activeSheet.synergies) {
+      const a = byName.get(s.characterA.name);
+      const b = byName.get(s.characterB.name);
+      if (!meets(a, s.characterA) || !meets(b, s.characterB)) continue;
+      const bonus = (s.characterA.value ?? 0) + (s.characterB.value ?? 0);
+      if (!bonus) continue;
+      if (!b.unavailable) a.synergy += bonus;
+      if (!a.unavailable) b.synergy += bonus;
+    }
+    for (const c of cards) if (c.cost !== undefined) c.cost += c.synergy;
   }
 
   function setClass(el, cls, on) {
     if (el && el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
   }
 
+  // ---------- Synergies tab ----------
+  // A button on the right edge of /box opens a panel listing the selected sheet's synergies,
+  // with each one's state in the current (unsaved) box.
+
+  const syn = { root: null, open: false, filter: 'all', signature: '' };
+  const IMG_BASE = `${API}/assets/genshin/characters/`;
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function ensureSynergyTab(show) {
+    if (!show) {
+      syn.root?.remove();
+      syn.root = null;
+      syn.signature = '';
+      return false;
+    }
+    if (syn.root?.isConnected) return true;
+    const root = el('div', 'bada-syn-root');
+    const tab = el('button', 'bada-syn-tab', 'Синергии');
+    tab.type = 'button';
+    tab.addEventListener('click', () => {
+      syn.open = !syn.open;
+      syn.signature = '';
+      schedule();
+    });
+    const panel = el('aside', 'bada-syn-panel');
+    root.append(tab, panel);
+    document.body.appendChild(root);
+    syn.root = root;
+    syn.signature = '';
+    return true;
+  }
+
+  // State of one synergy in the box: { active, reason }.
+  function synergyState(s, byName) {
+    const reasons = [];
+    for (const side of [s.characterA, s.characterB]) {
+      const c = byName.get(side.name);
+      const need = side.constellationThreshold ?? 0;
+      if (!c?.owned) reasons.push(`нет ${side.name}`);
+      else if (c.constellation < need) reasons.push(`${side.name}: нужен C${need} (сейчас C${c.constellation})`);
+      else if (c.unavailable) reasons.push(`${side.name} выключен`);
+    }
+    return { active: reasons.length === 0, reason: reasons.join(', ') };
+  }
+
+  function renderSynergyPanel(cards) {
+    if (!ensureSynergyTab(true)) return;
+    syn.root.classList.toggle('bada-syn-open', syn.open);
+    const panel = syn.root.querySelector('.bada-syn-panel');
+    if (!syn.open) return;
+
+    const byName = new Map(cards.map((c) => [c.name, c]));
+    const list = (activeSheet?.synergies ?? []).map((s) => ({
+      s,
+      bonus: (s.characterA.value ?? 0) + (s.characterB.value ?? 0),
+      mine: !!(byName.get(s.characterA.name)?.owned || byName.get(s.characterB.name)?.owned),
+      ...synergyState(s, byName),
+    }));
+    const shown = list
+      .filter((x) => syn.filter === 'all' || (syn.filter === 'active' ? x.active : x.mine))
+      .sort((a, b) => b.active - a.active || b.bonus - a.bonus || a.s.characterA.name.localeCompare(b.s.characterA.name));
+    const activeSum = list.filter((x) => x.active).reduce((n, x) => n + x.bonus, 0);
+
+    // Re-render only when something visible changed (keeps the observer quiet and scroll intact).
+    const signature = JSON.stringify([activeSheetId, syn.filter, shown.map((x) => [x.s.id, x.active, x.reason])]);
+    if (signature === syn.signature) return;
+    syn.signature = signature;
+
+    const scroll = panel.querySelector('.bada-syn-list')?.scrollTop ?? 0;
+    panel.replaceChildren();
+
+    const head = el('div', 'bada-syn-head');
+    head.append(el('div', 'bada-syn-title', 'Синергии'));
+    const close = el('button', 'bada-syn-close', '×');
+    close.type = 'button';
+    close.title = 'Закрыть';
+    close.addEventListener('click', () => {
+      syn.open = false;
+      syn.signature = '';
+      schedule();
+    });
+    head.append(close);
+    panel.append(head);
+
+    if (!activeSheet) {
+      panel.append(el('div', 'bada-syn-empty', 'Загрузка таблицы…'));
+      return;
+    }
+
+    const activeCount = list.filter((x) => x.active).length;
+    panel.append(
+      el('div', 'bada-syn-sub', `${activeSheet.name} · активно ${activeCount} из ${list.length} · +${activeSum} к счёту`)
+    );
+
+    const filters = el('div', 'bada-syn-filters');
+    for (const [value, label] of [
+      ['all', 'Все'],
+      ['mine', 'С моими'],
+      ['active', 'Активные'],
+    ]) {
+      const b = el('button', 'bada-syn-filter' + (syn.filter === value ? ' bada-on' : ''), label);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        syn.filter = value;
+        syn.signature = '';
+        schedule();
+      });
+      filters.append(b);
+    }
+    panel.append(filters);
+
+    const ul = el('div', 'bada-syn-list');
+    if (!shown.length) ul.append(el('div', 'bada-syn-empty', 'Ничего нет'));
+    for (const x of shown) {
+      const row = el('div', 'bada-syn-row' + (x.active ? ' bada-active' : ''));
+      const pair = el('div', 'bada-syn-pair');
+      [x.s.characterA, x.s.characterB].forEach((side, i) => {
+        if (i) pair.append(el('span', 'bada-syn-plus', '+'));
+        const who = el('div', 'bada-syn-char');
+        const c = byName.get(side.name);
+        if (!c?.owned) who.classList.add('bada-missing');
+        const img = el('img');
+        img.src = `${IMG_BASE}${encodeURIComponent(side.name)}/thumb.png`;
+        img.alt = '';
+        img.loading = 'lazy';
+        const meta = el('div', 'bada-syn-meta');
+        meta.append(el('div', 'bada-syn-name', side.name));
+        const need = side.constellationThreshold ?? 0;
+        meta.append(el('div', 'bada-syn-detail', `${need ? `C${need}+` : 'любой C'} · +${side.value ?? 0}`));
+        who.append(img, meta);
+        pair.append(who);
+      });
+      row.append(pair);
+      const right = el('div', 'bada-syn-right');
+      right.append(el('div', 'bada-syn-bonus', `+${x.bonus}`));
+      right.append(el('div', 'bada-syn-state', x.active ? 'активна' : 'не активна'));
+      row.append(right);
+      if (!x.active) row.append(el('div', 'bada-syn-reason', x.reason));
+      ul.append(row);
+    }
+    panel.append(ul);
+    ul.scrollTop = scroll;
+  }
+
   function apply() {
     scheduled = false;
     document.documentElement.style.setProperty('--bada-scale', String(settings.scale));
-    if (!location.pathname.startsWith('/box')) return;
+    if (!location.pathname.startsWith('/box')) {
+      ensureSynergyTab(false);
+      return;
+    }
     syncSheet();
 
     const cards = [];
@@ -122,8 +302,10 @@
         rarity: meta?.rarity ?? 0,
         element: typeof meta?.element === 'string' ? meta.element : null,
         cost: costOf(info.name, info.constellation, info.level),
+        synergy: 0,
       });
     }
+    addSynergies(cards);
 
     for (const c of cards) {
       setClass(c.item.parentElement, 'bada-grid', true);
@@ -131,7 +313,7 @@
       setClass(inner, 'bada-inner', true);
       setClass(inner, 'bada-r5', settings.colors && c.rarity === 5);
       setClass(inner, 'bada-r4', settings.colors && c.rarity === 4);
-      updateLabel(c.item, settings.costLabel ? c.cost : undefined);
+      updateLabel(c.item, settings.costLabel ? c.cost : undefined, c.synergy);
     }
 
     if (settings.sort) {
@@ -150,9 +332,11 @@
     } else {
       for (const c of cards) if (c.item.style.order) c.item.style.order = '';
     }
+
+    if (cards.length) renderSynergyPanel(cards);
   }
 
-  function updateLabel(item, cost) {
+  function updateLabel(item, cost, synergy = 0) {
     let label = item.querySelector(':scope > .bada-cost-label');
     if (cost === undefined) {
       label?.remove();
@@ -163,8 +347,14 @@
       label.className = 'bada-cost-label';
       item.appendChild(label);
     }
-    const text = `Кост: ${cost}`;
-    if (label.textContent !== text) label.textContent = text;
+    const main = `Кост: ${cost}`;
+    const sub = synergy ? `${cost - synergy} + ${synergy} син.` : '';
+    if (label.textContent !== main + sub) {
+      const subEl = sub ? Object.assign(document.createElement('div'), { className: 'bada-cost-sub', textContent: sub }) : null;
+      label.replaceChildren(main, ...(subEl ? [subEl] : []));
+    }
+    const title = synergy ? `${cost - synergy} за персонажа + ${synergy} за синергии` : '';
+    if (label.title !== title) label.title = title;
   }
 
   function schedule() {
@@ -177,8 +367,11 @@
     // Skip mutations caused only by our own label/order writes.
     const relevant = mutations.some((m) => {
       const t = m.target;
-      if (!(t instanceof Element)) return true;
+      if (!(t instanceof Element)) return !t.parentElement?.closest('.bada-syn-root');
       if (t.classList.contains('bada-cost-label')) return false;
+      if (t.closest('.bada-syn-root')) return false;
+      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-syn-root')))
+        return false;
       if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-cost-label')))
         return false;
       if (m.type === 'attributes' && m.attributeName === 'style' && t.parentElement?.classList.contains('bada-grid')) return false;

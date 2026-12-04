@@ -41,3 +41,199 @@
   white-space: nowrap;
   pointer-events: none;
 }
+.bada-cost-sub {
+  color: #9aa0a8;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 13px;
+}
+
+/* ---------- Synergies tab ---------- */
+.bada-syn-root {
+  --syn-w: min(420px, calc(100vw - 48px));
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1300;
+  pointer-events: none;
+  font: 13px/1.35 system-ui, sans-serif;
+  color: #f2f0eb;
+}
+.bada-syn-tab {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  padding: 14px 7px;
+  border: 1px solid #383d46;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: #191d23;
+  color: #efb16e;
+  font: 600 13px/1 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: right 0.2s ease;
+}
+.bada-syn-tab:hover {
+  background: #232831;
+}
+.bada-syn-open .bada-syn-tab {
+  right: var(--syn-w);
+}
+.bada-syn-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--syn-w);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 14px 14px 0;
+  border-left: 1px solid #383d46;
+  background: #13161b;
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.45);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  pointer-events: auto;
+}
+.bada-syn-open .bada-syn-panel {
+  transform: none;
+}
+.bada-syn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bada-syn-title {
+  color: #efb16e;
+  font-size: 17px;
+  font-weight: 700;
+}
+.bada-syn-close {
+  border: 0;
+  background: none;
+  color: #9aa0a8;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.bada-syn-close:hover {
+  color: #f2f0eb;
+}
+.bada-syn-sub {
+  margin: 4px 0 10px;
+  color: #9aa0a8;
+  font-size: 12px;
+}
+.bada-syn-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.bada-syn-filter {
+  padding: 4px 10px;
+  border: 1px solid #383d46;
+  border-radius: 999px;
+  background: none;
+  color: #c9ccd1;
+  font: inherit;
+  cursor: pointer;
+}
+.bada-syn-filter.bada-on {
+  border-color: #efb16e;
+  background: color-mix(in srgb, #efb16e 18%, transparent);
+  color: #efb16e;
+}
+.bada-syn-list {
+  flex: 1;
+  overflow: auto;
+  padding-bottom: 14px;
+}
+.bada-syn-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 8px;
+  border: 1px solid #2a2f37;
+  border-radius: 10px;
+  background: #191d23;
+  opacity: 0.7;
+}
+.bada-syn-row.bada-active {
+  border-color: color-mix(in srgb, #efb16e 55%, #2a2f37);
+  background: linear-gradient(150deg, color-mix(in srgb, #efb16e 16%, #191d23), #191d23);
+  opacity: 1;
+}
+.bada-syn-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.bada-syn-plus {
+  color: #6b717a;
+}
+.bada-syn-char {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.bada-syn-char img {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #232831;
+}
+.bada-syn-char.bada-missing img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.bada-syn-meta {
+  min-width: 0;
+}
+.bada-syn-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.bada-syn-detail {
+  color: #9aa0a8;
+  font-size: 11px;
+}
+.bada-syn-right {
+  text-align: right;
+}
+.bada-syn-bonus {
+  color: #efb16e;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bada-syn-state {
+  color: #9aa0a8;
+  font-size: 11px;
+}
+.bada-active .bada-syn-state {
+  color: #7fd18b;
+}
+.bada-syn-reason {
+  grid-column: 1 / -1;
+  color: #e08a7e;
+  font-size: 11px;
+}
+.bada-syn-empty {
+  padding: 20px 0;
+  color: #9aa0a8;
+  text-align: center;
+}
