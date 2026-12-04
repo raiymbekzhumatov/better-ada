@@ -59,6 +59,13 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - Screen = server: after every `balanced-ban` the room is re-read (`get-room`), so ADA's screen ends up exactly as
   the server has it; empty ban sections ADA leaves with only their title are hidden.
 
+## Draft summary (end of draft)
+
+An **"Итог драфта"** button next to ADA's "Rejouer" copies a plain-text summary for Discord: players and sheet,
+balancing and joker bans, draft bans, and both teams in their current order with constellation, level and sheet
+cost per character and per team. The data comes from the server's own `update-draft` / `picks-order-pN` events
+(followed by `ws-fix.js`), not from scraping the screen.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
@@ -92,6 +99,13 @@ On first use, allow the extension to access the sites if Firefox asks.
 Listing texts, permission justifications and reviewer notes: `store/STORE.md`; privacy policy: `PRIVACY.md`;
 images (1280×800 screenshots, promo tiles, icons) rendered from `store/src/*.html` by `./store/build-images.sh`
 into `store/images/` (and `extension/icons/`).
+
+## Tests
+
+```bash
+node tests/ws-fix.test.js     # replays ADA socket messages against ws-fix.js
+node tests/summary.test.js    # draft summary text
+```
 
 ## Build
 

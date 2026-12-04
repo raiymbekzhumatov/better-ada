@@ -494,6 +494,23 @@
   font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
 
+/* "Итог драфта" button on the end-of-draft screen, next to ADA's "Rejouer". */
+.bada-summary {
+  align-self: center;
+  margin-right: 8px;
+  padding: 6px 14px;
+  border: 1px solid #efb16e;
+  border-radius: 999px;
+  background: color-mix(in srgb, #efb16e 16%, #0c0f14);
+  color: #efb16e;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bada-summary:hover {
+  background: color-mix(in srgb, #efb16e 28%, #0c0f14);
+}
+
 /* ---------- Custom background ---------- */
 html.bada-has-bg .bada-bg-target {
   background-image: linear-gradient(#000b, #000b), var(--bada-bg) !important;
