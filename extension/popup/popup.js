@@ -9,13 +9,13 @@ async function init() {
     $(k).addEventListener('change', () => api.storage.sync.set({ [k]: $(k).checked }));
   }
 
-  const showScale = (v) => ($('scaleValue').textContent = `${Math.round(v * 100)}%`);
-  $('scale').value = s.scale;
-  showScale(s.scale);
-  $('scale').addEventListener('input', () => {
-    const v = Number($('scale').value);
-    showScale(v);
-    api.storage.sync.set({ scale: v });
+  const showSize = (v) => ($('cardSizeValue').textContent = `${v}px`);
+  $('cardSize').value = s.cardSize;
+  showSize(s.cardSize);
+  $('cardSize').addEventListener('input', () => {
+    const v = Number($('cardSize').value);
+    showSize(v);
+    api.storage.sync.set({ cardSize: v });
   });
 }
 

@@ -138,35 +138,64 @@
     if (el && el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
   }
 
-  // Constellation picker in the card's top-right corner, styled like ADA's level select.
-  // ADA's own C0–C6 toggle row is hidden by CSS; picking a value clicks the matching (hidden)
-  // toggle so React state, saving and the box score work exactly as before.
-  function updateConsSelect(c, inner) {
-    if (!inner) return;
-    let select = inner.querySelector(':scope > .bada-cons');
-    if (!c.owned) {
-      select?.remove();
-      return;
-    }
-    const toggles = [...c.item.querySelectorAll('.MuiToggleButton-root')];
-    if (!select) {
-      select = document.createElement('select');
+  // Under each card, like abyss.darte.gg: a "C1 | 90" pill and a cost pill.
+  //  - C1 is our own <select>; picking a value clicks ADA's matching (hidden) C0–C6 toggle, so
+  //    React state, saving and the box score work exactly as before.
+  //  - 90 is ADA's own level select, moved by CSS onto the right half of the pill.
+  function updateMeta(c) {
+    let meta = c.item.querySelector(':scope > .bada-meta');
+    if (!meta) {
+      meta = document.createElement('div');
+      meta.className = 'bada-meta';
+
+      const params = document.createElement('div');
+      params.className = 'bada-params';
+      const select = document.createElement('select');
       select.className = 'bada-cons';
       select.title = 'Созвездие';
       for (let i = 0; i <= 6; i++) select.append(new Option(`C${i}`, String(i)));
-      select.addEventListener('click', (e) => e.stopPropagation());
       select.addEventListener('change', () => {
         const item = select.closest('.bada-grid > *');
         const target = [...item.querySelectorAll('.MuiToggleButton-root')].find((b) => b.textContent.trim() === select.value);
         // ADA removes the character when its current constellation is clicked again, so only click a different one.
         if (target && Number(select.value) !== currentConstellation(item)) target.click();
       });
-      inner.appendChild(select);
+      params.append(select, document.createElement('i'), Object.assign(document.createElement('span'), { className: 'bada-level-slot' }));
+
+      const cost = document.createElement('div');
+      cost.className = 'bada-cost';
+      meta.append(params, cost);
+      c.item.appendChild(meta);
     }
-    const value = String(c.constellation);
-    if (select.value !== value) select.value = value;
-    const disabled = toggles.length > 0 && toggles.every((b) => b.disabled);
-    if (select.disabled !== disabled) select.disabled = disabled;
+
+    const params = meta.querySelector('.bada-params');
+    const select = meta.querySelector('.bada-cons');
+    setClass(params, 'bada-hidden', !c.owned);
+    if (c.owned) {
+      const value = String(c.constellation);
+      if (select.value !== value) select.value = value;
+      const toggles = [...c.item.querySelectorAll('.MuiToggleButton-root')];
+      const disabled = toggles.length > 0 && toggles.every((b) => b.disabled);
+      if (select.disabled !== disabled) select.disabled = disabled;
+    }
+
+    const costEl = meta.querySelector('.bada-cost');
+    const showCost = settings.costLabel && c.cost !== undefined;
+    setClass(costEl, 'bada-hidden', !showCost);
+    // Characters not in the box get no pills at all, so their rows stay compact.
+    setClass(meta, 'bada-empty', !c.owned && !showCost);
+    if (showCost) {
+      // "55" or "55 +5" (character cost + synergies); the total is in the tooltip.
+      const main = String(c.cost - c.synergy);
+      const sub = c.synergy ? `+${c.synergy}` : '';
+      if (costEl.textContent !== main + sub) {
+        const parts = [main];
+        if (sub) parts.push(Object.assign(document.createElement('span'), { className: 'bada-cost-sub', textContent: sub }));
+        costEl.replaceChildren(...parts);
+      }
+      const title = c.synergy ? `Итого ${c.cost}: ${main} за персонажа + ${c.synergy} за синергии` : `Кост ${c.cost}`;
+      if (costEl.title !== title) costEl.title = title;
+    }
   }
 
   function currentConstellation(item) {
@@ -323,9 +352,16 @@
     ul.scrollTop = scroll;
   }
 
+  // Card width in px (default 80, the abyss.darte.gg card size); the CSS sizes cards from it.
+  function applyCardSize() {
+    const root = document.documentElement;
+    const px = `${Number(settings.cardSize) || BADA_DEFAULTS.cardSize}px`;
+    if (root.style.getPropertyValue('--bada-card') !== px) root.style.setProperty('--bada-card', px);
+  }
+
   function apply() {
     scheduled = false;
-    document.documentElement.style.setProperty('--bada-scale', String(settings.scale));
+    applyCardSize();
     if (!location.pathname.startsWith('/box')) {
       ensureSynergyTab(false);
       return;
@@ -353,13 +389,17 @@
 
     for (const c of cards) {
       setClass(c.item.parentElement, 'bada-grid', true);
-      const inner = c.img.closest('button')?.parentElement; // dark rounded box inside the card
+      const card = c.item.firstElementChild; // ADA's MUI card
+      const inner = c.img.closest('button')?.parentElement; // box inside it
+      setClass(card, 'bada-card', true);
       setClass(inner, 'bada-inner', true);
-      setClass(inner, 'bada-r5', settings.colors && c.rarity === 5);
-      setClass(inner, 'bada-r4', settings.colors && c.rarity === 4);
+      const rarity = settings.colors ? (c.rarity === 5 ? 5 : c.rarity === 4 ? 4 : 0) : 0;
+      setClass(card, 'bada-r5', rarity === 5);
+      setClass(card, 'bada-r4', rarity === 4);
+      setClass(card, 'bada-unowned', !c.owned);
+      setClass(card, 'bada-unavail', c.unavailable);
       updatePortrait(c.img);
-      updateConsSelect(c, inner);
-      updateLabel(c.item, settings.costLabel ? c.cost : undefined, c.synergy);
+      updateMeta(c);
     }
 
     if (settings.sort) {
@@ -382,28 +422,6 @@
     if (cards.length) renderSynergyPanel(cards);
   }
 
-  function updateLabel(item, cost, synergy = 0) {
-    let label = item.querySelector(':scope > .bada-cost-label');
-    if (cost === undefined) {
-      label?.remove();
-      return;
-    }
-    if (!label) {
-      label = document.createElement('div');
-      label.className = 'bada-cost-label';
-      item.appendChild(label);
-    }
-    // "55" or "55 +5" (character cost + synergies).
-    const main = String(cost - synergy);
-    const sub = synergy ? ` +${synergy}` : '';
-    if (label.textContent !== main + sub) {
-      const subEl = sub ? Object.assign(document.createElement('span'), { className: 'bada-cost-sub', textContent: sub }) : null;
-      label.replaceChildren(main, ...(subEl ? [subEl] : []));
-    }
-    const title = synergy ? `Итого ${cost}: ${cost - synergy} за персонажа + ${synergy} за синергии` : `Кост ${cost}`;
-    if (label.title !== title) label.title = title;
-  }
-
   function schedule() {
     if (scheduled) return;
     scheduled = true;
@@ -411,17 +429,13 @@
   }
 
   new MutationObserver((mutations) => {
-    // Skip mutations caused only by our own label/order writes.
+    // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
+    const OURS = '.bada-syn-root, .bada-meta';
     const relevant = mutations.some((m) => {
       const t = m.target;
-      if (!(t instanceof Element)) return !t.parentElement?.closest('.bada-syn-root');
-      if (t.classList.contains('bada-cost-label')) return false;
-      if (t.closest('.bada-syn-root, .bada-cons')) return false;
-      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-cons')))
-        return false;
-      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-syn-root')))
-        return false;
-      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-cost-label')))
+      if (!(t instanceof Element)) return !t.parentElement?.closest(OURS);
+      if (t.closest(OURS)) return false;
+      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.matches?.(OURS)))
         return false;
       if (m.type === 'attributes' && m.attributeName === 'style' && t.parentElement?.classList.contains('bada-grid')) return false;
       return true;

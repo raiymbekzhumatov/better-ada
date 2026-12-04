@@ -1,111 +1,206 @@
-/* Better ADA styles. */
+/* Better ADA styles — box cards restyled after abyss.darte.gg's character card. */
 :root {
-  --bada-scale: 0.6;
+  --bada-card: 80px; /* set by content.js from the popup's width slider */
   --bada-surface: #191d23;
-  --bada-rarity5: #efb16e;
-  --bada-rarity4: #ac87e8;
+  --bada-canvas: #0c0f14;
+  --bada-border: #383d46;
+  --bada-text: #f2f0eb;
+  --bada-gold: #efb16e;
+  --bada-danger: #ff8181;
 }
 
-/* Compact grid: ADA's cards are 11.25rem wide; shrink columns and cards together. */
+/* Grid: fixed-width columns like abyss.darte.gg, on a calm dark panel instead of ADA's
+ * busy background art. */
 .bada-grid {
-  grid-template-columns: repeat(auto-fill, minmax(calc(11.25rem * var(--bada-scale)), 1fr)) !important;
-  gap: 0.5rem !important;
+  grid-template-columns: repeat(auto-fill, var(--bada-card)) !important;
+  justify-content: center;
   justify-items: center;
+  column-gap: 6px !important;
+  row-gap: 10px !important;
+  box-sizing: border-box;
+  padding: 14px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--bada-border) 60%, transparent) !important;
+  border-radius: 16px !important;
+  background: color-mix(in srgb, var(--bada-canvas) 88%, transparent) !important;
 }
 
-/* Zoom the card, not the animated wrapper, so framer-motion's layout animation stays correct. */
-.bada-grid > * > :not(.bada-cost-label) {
-  zoom: var(--bada-scale);
+/* ---------- Card ---------- */
+.bada-card {
+  --rc: var(--bada-border); /* rarity colour; neutral when rarity colours are off */
+  position: relative !important;
+  box-sizing: border-box !important;
+  width: var(--bada-card) !important;
+  height: var(--bada-card) !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 1px solid color-mix(in srgb, var(--rc) 25%, transparent) !important;
+  border-radius: 12px !important;
+  background: var(--bada-surface) !important;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--rc) 6%, transparent) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.bada-card.bada-r5 {
+  --rc: #efb16e;
+}
+.bada-card.bada-r4 {
+  --rc: #ac87e8;
+}
+.bada-card:hover {
+  border-color: var(--rc) !important;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--rc) 33%, transparent) !important;
+}
+.bada-card.bada-unavail,
+.bada-card.bada-unavail:hover {
+  border-color: var(--bada-danger) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bada-danger) 30%, transparent) !important;
 }
 
-/* Rarity card background: linear-gradient(150deg, rarity @ 60%, surface).
- * Mixed with the dark surface (not transparent): ADA's card frame behind it is bright blue,
- * and a translucent gold over it turns grey-green. */
-.bada-inner.bada-r5 {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--bada-rarity5) 60%, var(--bada-surface)), var(--bada-surface)) !important;
-}
-.bada-inner.bada-r4 {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--bada-rarity4) 60%, var(--bada-surface)), var(--bada-surface)) !important;
+/* Rarity fill: linear-gradient(150deg, rarity @ 60%, surface). */
+.bada-card .bada-inner {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 11px !important;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--rc) 60%, var(--bada-surface)), var(--bada-surface)) !important;
 }
 
-/* ADA's C0–C6 toggle row is replaced by the top-right picker (it stays in the DOM, hidden,
- * and the picker clicks it). Without it the card is just the portrait. */
-.bada-grid .MuiCardActions-root {
+/* Portrait fills the card. */
+.bada-card .bada-inner > button {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 11px !important;
+  transition: opacity 0.15s ease;
+}
+.bada-card .bada-inner > button img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+/* Not in the box: picture and rarity fill both dimmed, like a disabled abyss card.
+ * Marked unavailable: picture dimmed, red border (below). */
+.bada-card.bada-unowned .bada-inner {
+  filter: grayscale(1) brightness(0.55);
+}
+.bada-card.bada-unavail .bada-inner > button {
+  opacity: 0.45;
+}
+
+/* ADA's own extras on the card: C0–C6 toggle row (our picker clicks it) and the big red
+ * "unavailable" icon (shown as a red border instead). */
+.bada-card .MuiCardActions-root,
+.bada-card svg[data-testid='DoNotDisturbIcon'] {
   display: none !important;
 }
-.bada-grid > * > .MuiCard-root,
-.bada-grid .bada-inner {
-  height: auto !important;
-}
 
-/* Level (left) and constellation (right) pickers share the top edge of a 107.5px-wide card,
- * so ADA's 60px level select is slimmed to ~45px and the constellation picker matches it. */
-.bada-grid .bada-inner .MuiSelect-select {
-  padding-left: 9px !important;
-  padding-right: 20px !important;
+/* ---------- Under the card: "C1 | 90" pill + cost pill ---------- */
+.bada-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: var(--bada-card);
+  margin-top: 6px;
+  color: var(--bada-text);
+  font: 500 13px/18px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
 }
-.bada-grid .bada-inner .MuiSelect-icon {
-  right: 3px !important;
+.bada-meta .bada-hidden {
+  visibility: hidden;
 }
-
-/* Constellation picker, matching ADA's level select (same height, colours and radius). */
-.bada-cons {
-  position: absolute;
-  top: 0;
-  right: 2.5px;
-  z-index: 1;
+.bada-meta.bada-empty {
+  display: none;
+}
+.bada-params,
+.bada-cost {
   box-sizing: border-box;
-  width: 45px;
-  height: 31.35px;
+  height: 20px;
+  border: 1px solid var(--bada-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bada-canvas) 90%, transparent);
+  white-space: nowrap;
+}
+.bada-params {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  width: 64px;
+}
+.bada-params > i {
+  width: 1px;
+  height: 10px;
+  background: color-mix(in srgb, var(--bada-text) 35%, transparent);
+}
+.bada-cons {
+  width: 100%;
+  height: 18px;
   margin: 0;
-  padding: 0 18px 0 9px;
-  border: 0.83px solid rgba(255, 255, 255, 0.3);
-  border-radius: 12px;
-  background: rgba(25, 28, 40, 0.667)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E")
-    no-repeat right 3px center / 15px;
-  color: #fff;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   font: inherit;
-  font-size: 10px;
-  line-height: 14.4px;
+  text-align: center;
+  text-align-last: center;
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
   cursor: pointer;
 }
-.bada-cons:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.8);
-}
 .bada-cons:disabled {
-  color: rgba(255, 255, 255, 0.5);
+  opacity: 1;
+  color: inherit;
   cursor: default;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' fill-opacity='0.3' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
 }
 .bada-cons option {
-  background: #191c28;
-  color: #fff;
+  background: var(--bada-surface);
+  color: var(--bada-text);
 }
-
-/* Cost under each owned card: "55" or "55 +5" (synergies). */
-.bada-grid {
-  row-gap: 0.6rem !important;
+.bada-cons:hover:not(:disabled),
+.bada-card .MuiInputBase-root:not(.Mui-disabled):hover .MuiSelect-select {
+  color: var(--bada-gold) !important;
+  -webkit-text-fill-color: var(--bada-gold) !important;
 }
-.bada-cost-label {
-  max-width: 100%;
-  overflow: hidden;
-  margin-top: 2px;
+.bada-cost {
+  min-width: 28px;
+  padding: 0 7px;
   text-align: center;
-  text-overflow: ellipsis;
-  color: #efb16e;
-  font: 700 14px/17px system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .bada-cost-sub {
-  color: #9aa0a8;
-  font-size: 12px;
-  font-weight: 600;
+  margin-left: 3px;
+  color: var(--bada-gold);
+  font-size: 11px;
+}
+
+/* ADA's level select, moved onto the right half of the "C1 | 90" pill (its menu still works).
+ * Card padding box: 1px border, so the pill's top is 100% + 1px + 6px (meta margin). */
+.bada-card .MuiInputBase-root {
+  position: absolute !important;
+  top: calc(100% + 1px + 6px + 1px) !important;
+  left: 50% !important;
+  right: auto !important;
+  z-index: 2 !important;
+  width: 31px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+.bada-card .MuiInputBase-root fieldset,
+.bada-card .MuiInputBase-root .MuiSelect-icon {
+  display: none !important;
+}
+.bada-card .MuiSelect-select {
+  min-height: 0 !important;
+  height: 18px !important;
+  padding: 0 !important;
+  color: var(--bada-text) !important;
+  -webkit-text-fill-color: var(--bada-text) !important;
+  font: 500 13px/18px system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 /* ---------- Synergies tab ---------- */

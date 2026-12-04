@@ -4,5 +4,5 @@ const BADA_DEFAULTS = {
   colors: true,
   costLabel: true,
   portraits: true,
-  scale: 0.6,
+  cardSize: 80, // card width in px (abyss.darte.gg uses 80)
 };
