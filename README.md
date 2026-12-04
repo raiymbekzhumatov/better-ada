@@ -35,6 +35,12 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - Selected cards get ADA's selection colour as a border + glow; unselectable ones are dimmed.
   Order is ADA's own (its sort button and J1/J2 filter still work).
 
+- Characters already in a ban list (balancing or joker) are hidden from the ban picker (a selected one stays).
+- **Joker bans fix**: ADA's server drops the confirmed joker bans when balancing bans are confirmed after them.
+  `src/ws-fix.js` (page context, `world: "MAIN"`) watches ADA's socket.io messages, remembers the joker bans and,
+  when a `balanced-ban` event arrives without them, re-sends them with ADA's own `send-joker-ban` message
+  (minus characters that just became balancing bans). Each player re-sends only their own; in solo, both.
+
 ## Draft (`/draft`)
 
 - The pick/ban grid is the same picker as in the waiting room and gets the same cards and blue/red pill.
@@ -42,6 +48,10 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
   with a `C2` (or `C6 · 100`) pill in the player's colour and the cost under it (mirrored for player 2);
   empty slots are dashed.
 - Ban slots at the top: rounded, with the rarity border and gradient.
+- Only the characters playable on this turn are shown, sorted by that player's cost: on your pick your own
+  characters, on your ban the opponent's (and the other way round on the opponent's turns). The turn is read
+  from ADA's pulsing empty slot (ban row or pick column, on the active player's side). Unselectable cards are
+  hidden, a selected one stays. Toggle in the popup. The waiting room picker is sorted by the higher of the two costs.
 
 Only ada.aspig.gg / api.aspig.gg are contacted, with your existing ADA login cookie.
 
@@ -63,7 +73,8 @@ On first use, allow the extension to access the sites if Firefox asks.
 ```
 extension/
   manifest.json      MV3, same file for Chrome and Firefox
-  src/content.js     box page: reads cards, computes cost, reorders via CSS `order`
+  src/content.js     box, waiting room and draft: reads cards, computes cost, reorders via CSS `order`
+  src/ws-fix.js      page-context fix that restores joker bans ADA's server drops
   src/content.css    compact grid, rarity gradients, cost label
   src/settings.js    shared defaults
   popup/             settings UI

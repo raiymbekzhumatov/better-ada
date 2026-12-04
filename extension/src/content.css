@@ -264,6 +264,10 @@
   object-position: center !important;
   background: transparent !important;
 }
+/* Draft: characters not playable this turn. */
+.bada-hide {
+  display: none !important;
+}
 /* ADA's corner badges are replaced by the pill under the card. */
 .bada-pbadge {
   display: none !important;

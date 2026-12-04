@@ -422,8 +422,43 @@
     return { first: { p1: bySide.p1[0] ?? null, p2: bySide.p2[0] ?? null }, level: { p1: level('p1'), p2: level('p2') } };
   }
 
+  // Whose turn it is in the draft: ADA pulses the empty slot being filled ("pulse-ban" in the
+  // ban row, "pulse-pick" in a pick column) on the active player's side. Both sides = both play.
+  function draftStep() {
+    if (!location.pathname.startsWith('/draft')) return null;
+    let action = null;
+    const sides = new Set();
+    for (const el of document.querySelectorAll('.MuiPaper-root')) {
+      const anim = getComputedStyle(el).animationName;
+      if (anim !== 'pulse-ban' && anim !== 'pulse-pick') continue;
+      action = anim === 'pulse-ban' ? 'Ban' : 'Pick';
+      const r = el.getBoundingClientRect();
+      sides.add(r.left + r.width / 2 < innerWidth / 2 ? 'p1' : 'p2');
+    }
+    if (!action || sides.size !== 1) return null;
+    return { action, player: [...sides][0] };
+  }
+
   function applyPicker() {
     const showsCosts = pickerShowsCosts();
+    // Draft: show only the characters that can be played on this turn: your pick -> your own,
+    // your ban -> the opponent's (and the same for the opponent's turns); sort by that player's cost.
+    const step = draftStep();
+    const target = step ? (step.action === 'Pick' ? step.player : step.player === 'p1' ? 'p2' : 'p1') : null;
+    const filter = settings.draftFilter && location.pathname.startsWith('/draft');
+    const cards = [];
+
+    // Waiting room: characters already in a ban list (balancing or joker, shown under each player
+    // as small portraits) aren't offered again in the ban picker.
+    const banned = new Set();
+    if (location.pathname.startsWith('/waitingRoom')) {
+      for (const img of document.querySelectorAll('img')) {
+        if (img.closest('.bada-pgrid')) continue;
+        const m = img.src.match(CARD_IMG_RE);
+        if (m && m[2] === 'thumb') banned.add(decodeURIComponent(m[1]));
+      }
+    }
+
     for (const img of document.querySelectorAll('img')) {
       if (!isProfileImg(img)) continue;
       const stack = img.parentElement;
@@ -433,7 +468,8 @@
       if (!item || !item.contains(btn)) continue;
 
       const name = img.title || decodeURIComponent(img.src.match(CARD_IMG_RE)?.[1] ?? '');
-      const rarity = settings.colors ? adaChars.get(name)?.rarity ?? 0 : 0;
+      const meta = adaChars.get(name);
+      const rarity = settings.colors ? meta?.rarity ?? 0 : 0;
       setClass(item.parentElement, 'bada-pgrid', true);
       setClass(btn, 'bada-pcard', true);
       setClass(stack, 'bada-pinner', true);
@@ -446,7 +482,8 @@
       const selected = selColor !== 'rgba(0, 0, 0, 0)' && selColor !== 'transparent';
       setClass(btn, 'bada-selected', selected);
       if (selected && btn.style.getPropertyValue('--bada-sel') !== selColor) btn.style.setProperty('--bada-sel', selColor);
-      setClass(btn, 'bada-pdisabled', /grayscale\(1\)/.test(btnStyle.filter) || btn.disabled);
+      const disabled = /grayscale\(1\)/.test(btnStyle.filter) || btn.disabled;
+      setClass(btn, 'bada-pdisabled', disabled);
 
       const { first, level } = readPlayerBadges(stack, img, 'bada-pbadge');
       let cons;
@@ -464,8 +501,39 @@
         else costs[k] = showsCosts && first[k] !== null ? Number(first[k]) : null;
       }
 
+      // Hidden: not owned by the player this turn is about, or not selectable (selected stays).
+      const hidden =
+        !selected && ((filter && (disabled || (target !== null && first[target] === null))) || banned.has(name));
+      setClass(item, 'bada-hide', hidden);
+
+      const key = target ? costs[target] : Math.max(costs.p1 ?? -1, costs.p2 ?? -1);
+      cards.push({
+        item,
+        name,
+        key: key ?? -1,
+        rarity: meta?.rarity ?? 0,
+        element: typeof meta?.element === 'string' ? meta.element : null,
+      });
+
       updatePortrait(img);
       updatePickerMeta(item, cons, costs);
+    }
+
+    if (settings.sort) {
+      const collator = new Intl.Collator();
+      cards
+        .sort(
+          (a, b) =>
+            b.key - a.key ||
+            b.rarity - a.rarity ||
+            (ELEMENT_RANK[b.element] ?? 0) - (ELEMENT_RANK[a.element] ?? 0) ||
+            collator.compare(a.name, b.name)
+        )
+        .forEach((c, i) => {
+          if (c.item.style.order !== String(i)) c.item.style.order = String(i);
+        });
+    } else {
+      for (const c of cards) if (c.item.style.order) c.item.style.order = '';
     }
   }
 
@@ -671,7 +739,7 @@
       if (t.closest(OURS)) return false;
       if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.matches?.(OURS)))
         return false;
-      if (m.type === 'attributes' && m.attributeName === 'style' && t.parentElement?.classList.contains('bada-grid')) return false;
+      if (m.type === 'attributes' && m.attributeName === 'style' && t.parentElement?.matches('.bada-grid, .bada-pgrid')) return false;
       return true;
     });
     if (relevant) schedule();

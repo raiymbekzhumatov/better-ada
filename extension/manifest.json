@@ -27,6 +27,16 @@
         "src/content.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://ada.aspig.gg/*"
+      ],
+      "js": [
+        "src/ws-fix.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ],
   "action": {
