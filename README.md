@@ -84,7 +84,7 @@ Only ada.aspig.gg / api.aspig.gg are contacted, with your existing ADA login coo
 
 **Chrome / Edge / Brave**: `chrome://extensions` → Developer mode → *Load unpacked* → pick `extension/`.
 
-**Firefox (128+)**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → pick `extension/manifest.json`.
+**Firefox (140+)**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → pick `extension/manifest.json`.
 On first use, allow the extension to access the sites if Firefox asks.
 
 ## Chrome Web Store
@@ -92,6 +92,11 @@ On first use, allow the extension to access the sites if Firefox asks.
 Listing texts, permission justifications and reviewer notes: `store/STORE.md`; privacy policy: `PRIVACY.md`;
 images (1280×800 screenshots, promo tiles, icons) rendered from `store/src/*.html` by `./store/build-images.sh`
 into `store/images/` (and `extension/icons/`).
+
+## Firefox Add-ons (AMO)
+
+The same zip is uploaded at https://addons.mozilla.org/developers/ (manifest declares
+`data_collection_permissions: none`, required for new add-ons). See `store/STORE.md` for the listing texts.
 
 ## Build
 
