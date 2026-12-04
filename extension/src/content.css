@@ -203,6 +203,84 @@
   text-align: center;
 }
 
+/* ---------- Waiting room: ban picker, same look as the box cards ---------- */
+.bada-pgrid {
+  grid-template-columns: repeat(auto-fill, var(--bada-card)) !important;
+  justify-content: center;
+  justify-items: center;
+  column-gap: 6px !important;
+  row-gap: 10px !important;
+  box-sizing: border-box;
+  padding: 14px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--bada-border) 60%, transparent) !important;
+  border-radius: 16px !important;
+  background: color-mix(in srgb, var(--bada-canvas) 88%, transparent) !important;
+}
+.bada-pcard {
+  --rc: var(--bada-border);
+  box-sizing: border-box !important;
+  width: var(--bada-card) !important;
+  min-width: 0 !important;
+  height: var(--bada-card) !important;
+  padding: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--rc) 25%, transparent) !important;
+  border-radius: 12px !important;
+  /* No background override: content.js reads ADA's button background to detect selection
+   * (the inner layer covers it anyway). */
+  box-shadow: 0 0 8px color-mix(in srgb, var(--rc) 6%, transparent) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease !important;
+}
+.bada-pcard.bada-r5 {
+  --rc: #efb16e;
+}
+.bada-pcard.bada-r4 {
+  --rc: #ac87e8;
+}
+.bada-pcard:hover {
+  border-color: var(--rc) !important;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--rc) 33%, transparent) !important;
+}
+/* Selected: ADA's selection colour (red for bans, blue for picks) as border + glow. */
+.bada-pcard.bada-selected,
+.bada-pcard.bada-selected:hover {
+  border: 2px solid var(--bada-sel, var(--bada-danger)) !important;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--bada-sel, var(--bada-danger)) 60%, transparent) !important;
+}
+.bada-pcard.bada-pdisabled {
+  opacity: 0.45;
+}
+.bada-pinner {
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--rc) 60%, var(--bada-surface)), var(--bada-surface)) !important;
+}
+.bada-pinner > img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  background: transparent !important;
+}
+/* ADA's corner badges are replaced by the pill under the card. */
+.bada-pbadge {
+  display: none !important;
+}
+.bada-pmeta .bada-pv {
+  text-align: center;
+}
+.bada-pmeta .bada-pv1 {
+  color: #5fb4e6;
+}
+.bada-pmeta .bada-pv2 {
+  color: #ec8a6f;
+}
+.bada-pmeta .bada-absent {
+  color: color-mix(in srgb, var(--bada-text) 30%, transparent);
+}
+
 /* ---------- Synergies tab ---------- */
 .bada-syn-root {
   --syn-w: min(420px, calc(100vw - 48px));

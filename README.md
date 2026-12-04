@@ -24,6 +24,14 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - **Card width** in px, the same on every screen (ADA sizes cards in rem, which grows with the window).
   Default 80px with 6px gaps like abyss.darte.gg; slider in the popup (56–160px).
 
+## Waiting room (`/waitingRoom`)
+
+- The ban picker grid gets the same look as the box: ADA portraits, 80px cards with rarity gradient/border,
+  dark panel. ADA's blue/red corner badges become a pill under each card: blue half = player 1, red half =
+  player 2 (constellation or cost, following ADA's own "C0 / Pts" switch; "–" if that player lacks the character).
+- Selected cards get ADA's selection colour as a border + glow; unselectable ones are dimmed.
+  Order is ADA's own (its sort button and J1/J2 filter still work).
+
 Only ada.aspig.gg / api.aspig.gg are contacted, with your existing ADA login cookie.
 
 ## Install (development)

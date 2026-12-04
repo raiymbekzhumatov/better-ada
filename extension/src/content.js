@@ -359,9 +359,87 @@
     if (root.style.getPropertyValue('--bada-card') !== px) root.style.setProperty('--bada-card', px);
   }
 
+  // ---------- Waiting room: the ban picker grid ----------
+  // ADA's picker card: motion.div > button > Stack > [P1 badge][P2 badge] img(profile.png).
+  // Badges are told apart by ADA's player colours (blue = player 1, red = player 2); they show a
+  // constellation or a cost depending on ADA's own "C0" switch, so we just copy their text.
+  const P1_BADGE = 'rgb(12, 107, 159)';
+  const P2_BADGE = 'rgb(167, 53, 27)';
+
+  function applyPicker() {
+    for (const img of document.querySelectorAll('img')) {
+      if (!isProfileImg(img)) continue;
+      const stack = img.parentElement;
+      const btn = stack?.parentElement;
+      if (btn?.tagName !== 'BUTTON') continue;
+      const item = gridItemOf(img);
+      if (!item || !item.contains(btn)) continue;
+
+      const name = img.title || decodeURIComponent(img.src.match(CARD_IMG_RE)?.[1] ?? '');
+      const rarity = settings.colors ? adaChars.get(name)?.rarity ?? 0 : 0;
+      setClass(item.parentElement, 'bada-pgrid', true);
+      setClass(btn, 'bada-pcard', true);
+      setClass(stack, 'bada-pinner', true);
+      setClass(btn, 'bada-r5', rarity === 5);
+      setClass(btn, 'bada-r4', rarity === 4);
+
+      // ADA marks a selected card with a coloured button background, an unselectable one with grayscale.
+      const btnStyle = getComputedStyle(btn);
+      const selColor = btnStyle.backgroundColor;
+      const selected = selColor !== 'rgba(0, 0, 0, 0)' && selColor !== 'transparent';
+      setClass(btn, 'bada-selected', selected);
+      if (selected && btn.style.getPropertyValue('--bada-sel') !== selColor) btn.style.setProperty('--bada-sel', selColor);
+      setClass(btn, 'bada-pdisabled', /grayscale\(1\)/.test(btnStyle.filter) || btn.disabled);
+
+      const values = { p1: null, p2: null };
+      for (const badge of stack.children) {
+        if (badge === img || badge.tagName !== 'DIV') continue;
+        setClass(badge, 'bada-pbadge', true);
+        const bg = getComputedStyle(badge).backgroundColor;
+        if (bg === P1_BADGE) values.p1 = badge.textContent.trim();
+        else if (bg === P2_BADGE) values.p2 = badge.textContent.trim();
+      }
+
+      updatePortrait(img);
+      updatePickerMeta(item, values);
+    }
+  }
+
+  // "2 | 6" pill under a picker card: blue half = player 1, red half = player 2, "–" when absent.
+  function updatePickerMeta(item, values) {
+    let meta = item.querySelector(':scope > .bada-meta');
+    if (!meta) {
+      meta = document.createElement('div');
+      meta.className = 'bada-meta bada-pmeta';
+      const pill = document.createElement('div');
+      pill.className = 'bada-params';
+      pill.append(
+        Object.assign(document.createElement('span'), { className: 'bada-pv bada-pv1' }),
+        document.createElement('i'),
+        Object.assign(document.createElement('span'), { className: 'bada-pv bada-pv2' })
+      );
+      meta.append(pill);
+      item.appendChild(meta);
+    }
+    for (const [key, cls] of [
+      ['p1', '.bada-pv1'],
+      ['p2', '.bada-pv2'],
+    ]) {
+      const el = meta.querySelector(cls);
+      const text = values[key] ?? '–';
+      if (el.textContent !== text) el.textContent = text;
+      setClass(el, 'bada-absent', values[key] === null);
+    }
+  }
+
   function apply() {
     scheduled = false;
     applyCardSize();
+    if (location.pathname.startsWith('/waitingRoom')) {
+      ensureSynergyTab(false);
+      applyPicker();
+      return;
+    }
     if (!location.pathname.startsWith('/box')) {
       ensureSynergyTab(false);
       return;
