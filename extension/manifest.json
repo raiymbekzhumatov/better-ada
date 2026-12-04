@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Better ADA",
+  "version": "0.1.0",
+  "description": "Improvements for ada.aspig.gg: box sorted by ADA sheet costs, cost labels, rarity backgrounds and compact portraits.",
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://ada.aspig.gg/*",
+    "https://api.aspig.gg/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ada.aspig.gg/*"
+      ],
+      "js": [
+        "src/settings.js",
+        "src/content.js"
+      ],
+      "css": [
+        "src/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Better ADA",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "better-ada@extension",
+      "strict_min_version": "128.0"
+    }
+  }
+}

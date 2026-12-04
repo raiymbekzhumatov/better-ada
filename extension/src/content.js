@@ -1,0 +1,216 @@
+/* Better ADA — box page enhancements for ada.aspig.gg/box.
+ *
+ * Costs come from ADA's own balancing sheets (api.aspig.gg/sheet/:id), using the
+ * sheet picked in the box page's dropdown (or the first active sheet on "Ma box").
+ *  - order: cost (desc) → rarity (desc) → element → name; no cost counts as -1
+ *  - cost = c<constellation> + lvl95 (level 95) / lvl100 (level 100)
+ *  - cost label under every owned card
+ */
+(() => {
+  const ext = globalThis.browser ?? globalThis.chrome;
+  const API = 'https://api.aspig.gg';
+  // Firefox: content.fetch runs as the page (cookies + page CORS); Chrome's fetch already does.
+  const pageFetch = globalThis.content?.fetch ?? globalThis.fetch.bind(globalThis);
+
+  const ELEMENT_RANK = { Pyro: 7, Hydro: 6, Geo: 5, Electro: 4, Dendro: 3, Cryo: 2, Anemo: 1 };
+
+  let settings = { ...BADA_DEFAULTS };
+  let adaChars = new Map(); // name -> { rarity, element }
+  let sheets = []; // [{ id, name }]
+  const sheetCache = new Map(); // id -> Promise<Map<name, row>>
+  let activeSheetId = null;
+  let activeSheet = null; // Map<name, row> | null
+  let scheduled = false;
+
+  async function getJson(path) {
+    const res = await pageFetch(API + path, { credentials: 'include' });
+    if (!res.ok) throw new Error(`${res.status} ${path}`);
+    return res.json();
+  }
+
+  function loadSheet(id) {
+    if (!sheetCache.has(id)) {
+      sheetCache.set(
+        id,
+        getJson(`/sheet/${id}`).then((s) => new Map((s.characters ?? []).map((row) => [row.character?.name, row])))
+      );
+    }
+    return sheetCache.get(id);
+  }
+
+  // Which sheet the page's dropdown shows; falls back to the first active sheet ("Ma box").
+  function pickSheetId() {
+    const byName = new Map(sheets.map((s) => [s.name.trim(), s.id]));
+    for (const el of document.querySelectorAll('.MuiSelect-select')) {
+      if (el.closest('.bada-grid')) continue;
+      const id = byName.get(el.textContent.trim());
+      if (id !== undefined) return id;
+    }
+    return sheets[0]?.id ?? null;
+  }
+
+  function syncSheet() {
+    const id = pickSheetId();
+    if (id === activeSheetId) return;
+    activeSheetId = id;
+    activeSheet = null;
+    if (id === null) return;
+    loadSheet(id)
+      .then((map) => {
+        if (activeSheetId === id) {
+          activeSheet = map;
+          schedule();
+        }
+      })
+      .catch((e) => console.warn('[Better ADA] sheet:', e));
+  }
+
+  function costOf(name, constellation, level) {
+    if (!activeSheet || constellation === undefined) return undefined;
+    const row = activeSheet.get(name);
+    if (!row) return 0; // ADA stores only non-zero rows
+    let cost = row[`c${constellation}`] ?? 0;
+    if (level === 95) cost += row.lvl95 ?? 0;
+    if (level === 100) cost += row.lvl100 ?? 0;
+    return cost;
+  }
+
+  const isProfileImg = (img) => /\/assets\/genshin\/characters\/[^/]+\/profile\.png/.test(img.src);
+
+  function gridItemOf(img) {
+    let el = img;
+    while (el.parentElement && el.parentElement !== document.body) {
+      if (getComputedStyle(el.parentElement).display === 'grid') return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function readCard(item, img) {
+    const name = img.title || decodeURIComponent(img.src.match(/characters\/([^/]+)\/profile/)?.[1] ?? '');
+    const owned = !/grayscale/.test(getComputedStyle(img).filter);
+    let constellation;
+    if (owned) {
+      const selected = item.querySelectorAll('.MuiToggleButton-root.Mui-selected').length;
+      constellation = Math.max(0, selected - 1);
+    }
+    const level = parseInt(item.querySelector('.MuiSelect-select')?.textContent ?? '', 10) || 90;
+    return { name, owned, constellation, level };
+  }
+
+  function setClass(el, cls, on) {
+    if (el && el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
+  }
+
+  function apply() {
+    scheduled = false;
+    document.documentElement.style.setProperty('--bada-scale', String(settings.scale));
+    if (!location.pathname.startsWith('/box')) return;
+    syncSheet();
+
+    const cards = [];
+    for (const img of document.querySelectorAll('img')) {
+      if (!isProfileImg(img)) continue;
+      const item = gridItemOf(img);
+      if (!item) continue;
+      const info = readCard(item, img);
+      const meta = adaChars.get(info.name);
+      cards.push({
+        item,
+        img,
+        ...info,
+        rarity: meta?.rarity ?? 0,
+        element: typeof meta?.element === 'string' ? meta.element : null,
+        cost: costOf(info.name, info.constellation, info.level),
+      });
+    }
+
+    for (const c of cards) {
+      setClass(c.item.parentElement, 'bada-grid', true);
+      const inner = c.img.closest('button')?.parentElement; // dark rounded box inside the card
+      setClass(inner, 'bada-inner', true);
+      setClass(inner, 'bada-r5', settings.colors && c.rarity === 5);
+      setClass(inner, 'bada-r4', settings.colors && c.rarity === 4);
+      updateLabel(c.item, settings.costLabel ? c.cost : undefined);
+    }
+
+    if (settings.sort) {
+      const collator = new Intl.Collator();
+      [...cards]
+        .sort(
+          (a, b) =>
+            (b.cost ?? -1) - (a.cost ?? -1) ||
+            b.rarity - a.rarity ||
+            (ELEMENT_RANK[b.element] ?? 0) - (ELEMENT_RANK[a.element] ?? 0) ||
+            collator.compare(a.name, b.name)
+        )
+        .forEach((c, i) => {
+          if (c.item.style.order !== String(i)) c.item.style.order = String(i);
+        });
+    } else {
+      for (const c of cards) if (c.item.style.order) c.item.style.order = '';
+    }
+  }
+
+  function updateLabel(item, cost) {
+    let label = item.querySelector(':scope > .bada-cost-label');
+    if (cost === undefined) {
+      label?.remove();
+      return;
+    }
+    if (!label) {
+      label = document.createElement('div');
+      label.className = 'bada-cost-label';
+      item.appendChild(label);
+    }
+    const text = `Кост: ${cost}`;
+    if (label.textContent !== text) label.textContent = text;
+  }
+
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    setTimeout(apply, 60);
+  }
+
+  new MutationObserver((mutations) => {
+    // Skip mutations caused only by our own label/order writes.
+    const relevant = mutations.some((m) => {
+      const t = m.target;
+      if (!(t instanceof Element)) return true;
+      if (t.classList.contains('bada-cost-label')) return false;
+      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-cost-label')))
+        return false;
+      if (m.type === 'attributes' && m.attributeName === 'style' && t.parentElement?.classList.contains('bada-grid')) return false;
+      return true;
+    });
+    if (relevant) schedule();
+  }).observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['class', 'style', 'src'],
+  });
+
+  ext.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'sync') return;
+    for (const [k, { newValue }] of Object.entries(changes)) if (k in BADA_DEFAULTS) settings[k] = newValue ?? BADA_DEFAULTS[k];
+    schedule();
+  });
+
+  (async () => {
+    settings = { ...BADA_DEFAULTS, ...(await ext.storage.sync.get(BADA_DEFAULTS)) };
+    schedule();
+    await Promise.all([
+      getJson('/genshin/characters')
+        .then((list) => (adaChars = new Map(list.map((c) => [c.name, c]))))
+        .catch((e) => console.warn('[Better ADA] characters:', e)),
+      getJson('/sheets?available=true')
+        .then((list) => (sheets = (Array.isArray(list) ? list : list.items ?? []).map((s) => ({ id: s.id, name: String(s.name) }))))
+        .catch((e) => console.warn('[Better ADA] sheets:', e)),
+    ]);
+    activeSheetId = undefined; // force sheet sync now that the list is known
+    schedule();
+  })();
+})();

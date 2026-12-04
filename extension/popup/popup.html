@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h1>Better ADA</h1>
+
+    <label class="field">
+      <span>Размер портретов: <b id="scaleValue"></b></span>
+      <input id="scale" type="range" min="0.35" max="1" step="0.05" />
+    </label>
+
+    <label class="check"><input id="sort" type="checkbox" /> Сортировка: кост → редкость → элемент</label>
+    <label class="check"><input id="colors" type="checkbox" /> Фон по редкости (5★ / 4★)</label>
+    <label class="check"><input id="costLabel" type="checkbox" /> Надпись с костом под карточкой</label>
+
+    <p class="status">Косты берутся из таблицы, выбранной на странице «Ma box» (на «Ma box» — первая активная таблица).</p>
+    <p id="status" class="status"></p>
+    <script src="../src/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

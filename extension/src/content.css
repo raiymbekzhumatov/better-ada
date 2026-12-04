@@ -1,0 +1,43 @@
+/* Better ADA styles. */
+:root {
+  --bada-scale: 0.6;
+  --bada-surface: #191d23;
+  --bada-rarity5: #efb16e;
+  --bada-rarity4: #ac87e8;
+}
+
+/* Compact grid: ADA's cards are 11.25rem wide; shrink columns and cards together. */
+.bada-grid {
+  grid-template-columns: repeat(auto-fill, minmax(calc(11.25rem * var(--bada-scale)), 1fr)) !important;
+  gap: 0.5rem !important;
+  justify-items: center;
+}
+
+/* Zoom the card, not the animated wrapper, so framer-motion's layout animation stays correct. */
+.bada-grid > * > :not(.bada-cost-label) {
+  zoom: var(--bada-scale);
+}
+
+/* Rarity card background: linear-gradient(150deg, rarity @ 60%, surface).
+ * Mixed with the dark surface (not transparent): ADA's card frame behind it is bright blue,
+ * and a translucent gold over it turns grey-green. */
+.bada-inner.bada-r5 {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--bada-rarity5) 60%, var(--bada-surface)), var(--bada-surface)) !important;
+}
+.bada-inner.bada-r4 {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--bada-rarity4) 60%, var(--bada-surface)), var(--bada-surface)) !important;
+}
+
+/* "Кост: N" under each owned card; extra row gap keeps it with its own card. */
+.bada-grid {
+  row-gap: 0.9rem !important;
+}
+.bada-cost-label {
+  margin-top: 3px;
+  text-align: center;
+  color: #efb16e;
+  font: 600 13px/16px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}

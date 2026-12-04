@@ -1,0 +1,46 @@
+body {
+  width: 300px;
+  margin: 0;
+  padding: 14px 16px;
+  background: #191d23;
+  color: #f2f0eb;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+h1 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: #efb16e;
+}
+.field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+select,
+input[type='range'] {
+  width: 100%;
+  accent-color: #efb16e;
+}
+select {
+  padding: 5px 6px;
+  border: 1px solid #383d46;
+  border-radius: 6px;
+  background: #111418;
+  color: inherit;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.check input {
+  accent-color: #efb16e;
+  margin: 2px 0 0;
+}
+.status {
+  min-height: 1em;
+  margin: 8px 0 0;
+  color: #9aa0a8;
+  font-size: 12px;
+}
