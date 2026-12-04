@@ -93,10 +93,32 @@
     if (kind && kind !== want) img.src = img.src.replace(`/${kind}.png`, `/${want}.png`);
   }
 
+  // ---------- cheap reads (performance) ----------
+  // Computed styles are only read when an element's class or inline style changed since last time:
+  // ADA's styles come from class names (emotion), so the same classes mean the same computed values.
+  const styleCache = new WeakMap(); // element -> { key, value }
+  function cachedStyle(el, prop, pseudo) {
+    const key = `${el.getAttribute('class') ?? ''}|${el.getAttribute('style') ?? ''}|${prop}|${pseudo ?? ''}`;
+    const hit = styleCache.get(el);
+    if (hit && hit.key === key) return hit.value;
+    const value = getComputedStyle(el, pseudo)[prop];
+    styleCache.set(el, { key, value });
+    return value;
+  }
+
+  const gridCache = new WeakMap(); // img -> grid item (the grid's direct child holding it)
   function gridItemOf(img) {
+    const hit = gridCache.get(img);
+    if (hit && hit.isConnected && hit.contains(img) && hit.parentElement) {
+      const parent = hit.parentElement;
+      if (parent.matches('.bada-grid, .bada-pgrid') || cachedStyle(parent, 'display') === 'grid') return hit;
+    }
     let el = img;
     while (el.parentElement && el.parentElement !== document.body) {
-      if (getComputedStyle(el.parentElement).display === 'grid') return el;
+      if (cachedStyle(el.parentElement, 'display') === 'grid') {
+        gridCache.set(img, el);
+        return el;
+      }
       el = el.parentElement;
     }
     return null;
@@ -104,7 +126,7 @@
 
   function readCard(item, img) {
     const name = img.title || decodeURIComponent(img.src.match(CARD_IMG_RE)?.[1] ?? '');
-    const owned = !/grayscale/.test(getComputedStyle(img).filter);
+    const owned = !/grayscale/.test(cachedStyle(img, 'filter'));
     let constellation;
     if (owned) {
       const selected = item.querySelectorAll('.MuiToggleButton-root.Mui-selected').length;
@@ -390,7 +412,7 @@
   function pickerShowsCosts() {
     for (const sw of document.querySelectorAll('.MuiSwitch-root')) {
       const track = sw.querySelector('.MuiSwitch-track');
-      if (!track || getComputedStyle(track, '::before').content !== '"C0"') continue;
+      if (!track || cachedStyle(track, 'content', '::before') !== '"C0"') continue;
       return !!sw.querySelector('input[type="checkbox"]')?.checked;
     }
     return false;
@@ -414,7 +436,7 @@
     for (const badge of container.children) {
       if (badge === skip || badge.tagName !== 'DIV') continue;
       setClass(badge, cls, true);
-      const bg = getComputedStyle(badge).backgroundColor;
+      const bg = cachedStyle(badge, 'backgroundColor');
       const side = bg === P1_BADGE ? 'p1' : bg === P2_BADGE ? 'p2' : null;
       if (side) bySide[side].push(badge.textContent.trim());
     }
@@ -429,7 +451,7 @@
     let action = null;
     const sides = new Set();
     for (const el of document.querySelectorAll('.MuiPaper-root')) {
-      const anim = getComputedStyle(el).animationName;
+      const anim = cachedStyle(el, 'animationName');
       if (anim !== 'pulse-ban' && anim !== 'pulse-pick') continue;
       action = anim === 'pulse-ban' ? 'Ban' : 'Pick';
       const r = el.getBoundingClientRect();
@@ -466,7 +488,7 @@
     const area = innerWidth * innerHeight;
     for (const el of document.querySelectorAll('#root, #root div')) {
       if (el.closest('.bada-pgrid, .bada-grid, .bada-syn-root')) continue;
-      const bg = getComputedStyle(el).backgroundImage;
+      const bg = cachedStyle(el, 'backgroundImage');
       const isArt = /url\(/.test(bg) && !/data:/.test(bg) && !el.querySelector(':scope > img');
       if (!isArt && !el.classList.contains('bada-bg-target')) continue;
       const r = el.getBoundingClientRect();
@@ -535,6 +557,10 @@
   }
 
   function updateResetButton() {
+    if (!location.pathname.startsWith('/waitingRoom')) {
+      document.querySelector('.bada-reset')?.remove();
+      return;
+    }
     hideEmptyBanTitles();
     const root = document.documentElement;
     const sides = root.dataset.badaReset ?? '';
@@ -566,7 +592,7 @@
     let col = banButtons[0];
     while (col.parentElement && !banButtons.every((b) => col.parentElement.contains(b))) col = col.parentElement;
     const row = banButtons.length > 1 ? col.parentElement : col.parentElement ?? col;
-    if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
+    if (cachedStyle(row, 'position') === 'static') row.style.position = 'relative';
     if (btn.parentElement !== row) row.appendChild(btn);
     const rowTop = row.getBoundingClientRect().top;
     const bottom = Math.max(...banButtons.map((b) => b.getBoundingClientRect().bottom));
@@ -624,7 +650,7 @@
       setClass(btn, 'bada-r4', rarity === 4);
 
       // ADA marks a selected card with a coloured button background, an unselectable one with grayscale.
-      const btnStyle = getComputedStyle(btn);
+      const btnStyle = { backgroundColor: cachedStyle(btn, 'backgroundColor'), filter: cachedStyle(btn, 'filter') };
       const selColor = btnStyle.backgroundColor;
       const selected = selColor !== 'rgba(0, 0, 0, 0)' && selColor !== 'transparent';
       setClass(btn, 'bada-selected', selected);
@@ -895,6 +921,9 @@
     const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset';
     const relevant = mutations.some((m) => {
       const t = m.target;
+      // Text changes (characterData) only matter inside ADA's selects (a card's level, the sheet
+      // dropdown); the draft and preparation timers tick every second and must not trigger a pass.
+      if (m.type === 'characterData') return !!t.parentElement?.closest('.MuiSelect-select') && !t.parentElement.closest(OURS);
       if (!(t instanceof Element)) return !t.parentElement?.closest(OURS);
       if (t.closest(OURS)) return false;
       if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.matches?.(OURS)))
