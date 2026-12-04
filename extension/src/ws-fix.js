@@ -234,36 +234,42 @@
 
   let toastTimer = 0;
   function toast(text, ok = false) {
-    let el = document.getElementById('bada-toast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'bada-toast';
-      el.setAttribute('role', 'status');
-      Object.assign(el.style, {
-        position: 'fixed',
-        left: '50%',
-        bottom: '72px',
-        transform: 'translateX(-50%)',
-        zIndex: '2147483647',
-        maxWidth: 'min(90vw, 520px)',
-        padding: '8px 14px',
-        border: '1px solid #ff8181',
-        borderRadius: '10px',
-        background: 'rgba(12, 15, 20, 0.95)',
-        color: '#f2f0eb',
-        font: '500 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif',
-        boxShadow: '0 4px 18px rgba(0,0,0,.5)',
-        pointerEvents: 'none',
-        transition: 'opacity .2s',
-      });
-      (document.body ?? document.documentElement).appendChild(el);
+    // A hint must never break the caller.
+    try {
+      let el = document.getElementById('bada-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'bada-toast';
+        el.setAttribute('role', 'status');
+        Object.assign(el.style, {
+          position: 'fixed',
+          left: '50%',
+          bottom: '72px',
+          transform: 'translateX(-50%)',
+          zIndex: '2147483647',
+          maxWidth: 'min(90vw, 520px)',
+          padding: '8px 14px',
+          border: '1px solid #ff8181',
+          borderRadius: '10px',
+          background: 'rgba(12, 15, 20, 0.95)',
+          color: '#f2f0eb',
+          font: '500 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif',
+          boxShadow: '0 4px 18px rgba(0,0,0,.5)',
+          pointerEvents: 'none',
+          transition: 'opacity .2s',
+        });
+        (document.body ?? document.documentElement).appendChild(el);
+      }
+      el.textContent = `Better ADA — ${text}`;
+      el.style.borderColor = ok ? '#7fd18b' : '#ff8181';
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (el.style.opacity = '0'), 3500);
+    } catch {
+      /* no hint */
     }
-    el.textContent = `Better ADA — ${text}`;
-    el.style.borderColor = ok ? '#7fd18b' : '#ff8181';
-    el.style.opacity = '1';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (el.style.opacity = '0'), 3500);
   }
+
 
   // ---------- network hooks ----------
   // XHR: socket.io's long-polling (before the WebSocket upgrade) and ADA's own API calls whose answers
@@ -315,16 +321,22 @@
 
     send(data) {
       if (this.__bada) {
+        let reason = null;
         try {
-          const reason = violation(data);
-          if (reason) {
+          reason = violation(data);
+        } catch {
+          reason = null; // the check itself failed: let the message through
+        }
+        if (reason) {
+          // Blocked whatever happens next: a failing hint must never let a forbidden ban through.
+          try {
             toast(reason.text);
             // Let the content script shake the card concerned.
             document.dispatchEvent(new CustomEvent('bada-blocked', { detail: { name: reason.name ?? null } }));
-            return; // not sent: ADA never sees the selection
+          } catch {
+            /* hint only */
           }
-        } catch {
-          /* on any doubt, let it through */
+          return; // not sent: ADA never sees the selection
         }
       }
       return super.send(data);

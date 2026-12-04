@@ -93,6 +93,12 @@ Listing texts, permission justifications and reviewer notes: `store/STORE.md`; p
 images (1280×800 screenshots, promo tiles, icons) rendered from `store/src/*.html` by `./store/build-images.sh`
 into `store/images/` (and `extension/icons/`).
 
+## Tests
+
+```bash
+node tests/ws-fix.test.js     # replays ADA socket messages against ws-fix.js
+```
+
 ## Build
 
 ```bash
