@@ -41,6 +41,31 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
   when a `balanced-ban` event arrives without them, re-sends them with ADA's own `send-joker-ban` message
   (minus characters that just became balancing bans). Each player re-sends only their own; in solo, both.
 
+- **ADA 5 ban rules** (only the ones that leave no room for doubt; ADA itself doesn't check them in the
+  waiting room): no more balancing or joker bans than ADA's `/draft-params` grants (`|balancingBans|`,
+  `|jokerBans|`; the sign says which player gets them, the other gets none); balancing bans 5★ only and never the
+  Traveler; joker bans never on a 4★ nor the Traveler. A breaking selection isn't sent to the server and a short
+  message says why; 4★ and the Traveler are also hidden from the waiting room ban picker. Turn order and per-turn
+  counts in the draft are already enforced by ADA. Not enforced because the rules leave room for interpretation
+  or agreement: the number of first-phase bans, the timer, a joker on a character the opponent doesn't own.
+  Toggle in the popup.
+- Visual hints in the ban picker: a counter on top (`Джокер-баны · игрок 1: 2 / 3`, gold when full, red when that
+  player has no bans of that kind); once the limit is reached the other cards are dimmed with a lock and a
+  "not-allowed" cursor; a refused click shakes the card with a red flash and shows a short message.
+
+- **"Сбросить пребаны"** button under ADA's ban buttons: one click sends empty balancing and joker ban lists for
+  the side you control (both in solo), with ADA's own messages, then re-reads the room and checks the server
+  really has none left (a message says if it doesn't). The joker-bans restore is paused for the reset.
+- Screen = server: after every `balanced-ban` the room is re-read (`get-room`), so ADA's screen ends up exactly as
+  the server has it; empty ban sections ADA leaves with only their title are hidden.
+
+## Custom background
+
+"Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
+overlay stays on top). Widescreen only — aspect ratio 1.5 to 2.5 (3:2 to 21:9); others are refused with the
+reason. Narrower than the screen: fit width and repeat down; wider: fit height and crop the sides. Stored in
+`storage.local`, downscaled to 2560px wide.
+
 ## Draft (`/draft`)
 
 - The pick/ban grid is the same picker as in the waiting room and gets the same cards and blue/red pill.
@@ -62,6 +87,12 @@ Only ada.aspig.gg / api.aspig.gg are contacted, with your existing ADA login coo
 **Firefox (128+)**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → pick `extension/manifest.json`.
 On first use, allow the extension to access the sites if Firefox asks.
 
+## Chrome Web Store
+
+Listing texts, permission justifications and reviewer notes: `store/STORE.md`; privacy policy: `PRIVACY.md`;
+images (1280×800 screenshots, promo tiles, icons) rendered from `store/src/*.html` by `./store/build-images.sh`
+into `store/images/` (and `extension/icons/`).
+
 ## Build
 
 ```bash
@@ -74,8 +105,9 @@ On first use, allow the extension to access the sites if Firefox asks.
 extension/
   manifest.json      MV3, same file for Chrome and Firefox
   src/content.js     box, waiting room and draft: reads cards, computes cost, reorders via CSS `order`
-  src/ws-fix.js      page-context fix that restores joker bans ADA's server drops
+  src/ws-fix.js      page context: restores joker bans ADA's server drops, enforces the ADA 5 ban rules
   src/content.css    compact grid, rarity gradients, cost label
   src/settings.js    shared defaults
   popup/             settings UI
+  options/           custom background page
 ```

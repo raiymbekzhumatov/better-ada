@@ -44,3 +44,17 @@ select {
   color: #9aa0a8;
   font-size: 12px;
 }
+.bgbtn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 1px solid #383d46;
+  border-radius: 8px;
+  background: #111418;
+  color: #efb16e;
+  font: 600 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.bgbtn:hover {
+  border-color: #efb16e;
+}

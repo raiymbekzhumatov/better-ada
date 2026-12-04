@@ -439,6 +439,152 @@
     return { action, player: [...sides][0] };
   }
 
+  // ---------- Custom background (set on the options page) ----------
+  // Stored in storage.local as { dataUrl, ratio }. Applied to #root and to any large element that
+  // carries ADA's own background art (e.g. the waiting room's), keeping ADA's dark overlay on top.
+  // Narrower than the screen -> fit width, repeat down; wider -> fit height, crop the sides.
+  let customBg = null;
+  let lastBgScan = 0;
+
+  function applyBackground() {
+    const root = document.documentElement;
+    setClass(root, 'bada-has-bg', !!customBg);
+    if (!customBg) return;
+    const url = `url("${customBg.dataUrl}")`;
+    if (root.style.getPropertyValue('--bada-bg') !== url) root.style.setProperty('--bada-bg', url);
+    const screenRatio = innerWidth / innerHeight;
+    const wide = screenRatio > customBg.ratio;
+    const size = wide ? '100% auto' : 'auto 100%';
+    const repeat = wide ? 'repeat-y' : 'no-repeat';
+    if (root.style.getPropertyValue('--bada-bg-size') !== size) root.style.setProperty('--bada-bg-size', size);
+    if (root.style.getPropertyValue('--bada-bg-repeat') !== repeat) root.style.setProperty('--bada-bg-repeat', repeat);
+
+    // Find ADA's own full-page background layers (throttled: needs computed styles).
+    const now = Date.now();
+    if (now - lastBgScan < 1500) return;
+    lastBgScan = now;
+    const area = innerWidth * innerHeight;
+    for (const el of document.querySelectorAll('#root, #root div')) {
+      if (el.closest('.bada-pgrid, .bada-grid, .bada-syn-root')) continue;
+      const bg = getComputedStyle(el).backgroundImage;
+      const isArt = /url\(/.test(bg) && !/data:/.test(bg) && !el.querySelector(':scope > img');
+      if (!isArt && !el.classList.contains('bada-bg-target')) continue;
+      const r = el.getBoundingClientRect();
+      setClass(el, 'bada-bg-target', el.id === 'root' || (isArt && r.width * r.height >= area * 0.5) || el.classList.contains('bada-bg-target'));
+    }
+  }
+
+  ext.storage.local.get('bgImage').then(({ bgImage }) => {
+    customBg = bgImage ?? null;
+    applyBackground();
+  });
+  ext.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && 'bgImage' in changes) {
+      customBg = changes.bgImage.newValue ?? null;
+      lastBgScan = 0;
+      applyBackground();
+    }
+  });
+  window.addEventListener('resize', () => applyBackground());
+
+  // ---------- Waiting room: visual limits for bans (ADA 5 rules) ----------
+  // ws-fix.js (page context) publishes the open picker and its limit on <html>:
+  // data-bada-sel="balancing|Player 1", data-bada-max="10". Cards that can't be added any more are
+  // locked (dimmed, lock, "not-allowed" cursor) and a counter sits on top of the grid.
+  function updateBanLimits(cards) {
+    const root = document.documentElement;
+    const grid = cards[0]?.item.parentElement;
+    const [kind, side] = (root.dataset.badaSel ?? '').split('|');
+    const maxText = root.dataset.badaMax ?? '';
+    const active = settings.rules && location.pathname.startsWith('/waitingRoom') && kind && side && maxText !== '';
+    const max = active ? Number(maxText) : Infinity;
+    const count = cards.filter((c) => c.selected).length;
+    for (const c of cards) setClass(c.btn, 'bada-locked', active && !c.selected && count >= max);
+
+    let chip = grid?.querySelector(':scope > .bada-limit');
+    if (!active) {
+      chip?.remove();
+      return;
+    }
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.className = 'bada-limit';
+      grid.appendChild(chip);
+    }
+    const label = kind === 'joker' ? 'Джокер-баны' : 'Баны балансировки';
+    const who = side === 'Player 1' ? 'игрок 1' : 'игрок 2';
+    const text = max === 0 ? `${label}: у ${side === 'Player 1' ? 'игрока 1' : 'игрока 2'} их нет` : `${label} · ${who}: ${count} / ${max}`;
+    if (chip.textContent !== text) chip.textContent = text;
+    setClass(chip, 'bada-limit-none', max === 0);
+    setClass(chip, 'bada-limit-full', max > 0 && count >= max);
+  }
+
+  // "Reset pre-bans": one click clears the balancing and joker bans of the side(s) this user controls.
+  // ws-fix.js knows them (data-bada-reset="1,2") and does the sending + the check with the server.
+  // ADA keeps a ban section's title ("Bans joker :") when the server sends an empty list (e.g. after a
+  // reset); hide titles whose list is empty, so the screen shows exactly what the server holds.
+  function hideEmptyBanTitles() {
+    if (!location.pathname.startsWith('/waitingRoom')) return;
+    for (const el of document.querySelectorAll('p, span, h6')) {
+      if (!/^(Bans d'équilibrage|Bans joker|Balancing bans|Joker bans) :$/.test(el.textContent.trim())) continue;
+      const list = el.nextElementSibling;
+      const empty = !!list && list.children.length === 0;
+      setClass(el, 'bada-hide', empty);
+      if (list) setClass(list, 'bada-hide', empty);
+    }
+  }
+
+  function updateResetButton() {
+    hideEmptyBanTitles();
+    const root = document.documentElement;
+    const sides = root.dataset.badaReset ?? '';
+    const pickerOpen = !!root.dataset.badaSel;
+    let btn = document.querySelector('.bada-reset');
+    const banButtons = [...document.querySelectorAll('button')].filter((b) =>
+      /^(Bans d'équilibrage|Bans joker|Balancing bans|Joker bans)$/.test(b.textContent.trim())
+    );
+    const show = location.pathname.startsWith('/waitingRoom') && sides !== '' && !pickerOpen && banButtons.length > 0;
+    if (!show) {
+      btn?.remove();
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bada-reset';
+      btn.addEventListener('click', () => {
+        btn.disabled = true;
+        document.dispatchEvent(new CustomEvent('bada-reset-bans'));
+        setTimeout(() => (btn.disabled = false), 1500);
+      });
+    }
+    const label = sides.includes(',') ? 'Сбросить все пребаны' : 'Сбросить мои пребаны';
+    if (btn.textContent !== label) btn.textContent = label;
+    btn.title = 'Убрать все баны балансировки и джокер-баны одним нажатием';
+    // Right under ADA's ban buttons: their row stretches down to make room for the picker, so the
+    // button is placed absolutely inside that row, just below the buttons.
+    let col = banButtons[0];
+    while (col.parentElement && !banButtons.every((b) => col.parentElement.contains(b))) col = col.parentElement;
+    const row = banButtons.length > 1 ? col.parentElement : col.parentElement ?? col;
+    if (getComputedStyle(row).position === 'static') row.style.position = 'relative';
+    if (btn.parentElement !== row) row.appendChild(btn);
+    const rowTop = row.getBoundingClientRect().top;
+    const bottom = Math.max(...banButtons.map((b) => b.getBoundingClientRect().bottom));
+    const top = `${Math.round(bottom - rowTop + 10)}px`;
+    if (btn.style.top !== top) btn.style.top = top;
+  }
+
+  // A blocked click (ws-fix.js refused to send it): shake the card concerned.
+  document.addEventListener('bada-blocked', (e) => {
+    const name = e.detail?.name;
+    const btn = [...document.querySelectorAll('.bada-pcard')].find((b) => b.querySelector('img')?.title === name);
+    if (!btn) return;
+    btn.classList.remove('bada-shake');
+    void btn.offsetWidth; // restart the animation
+    btn.classList.add('bada-shake');
+    setTimeout(() => btn.classList.remove('bada-shake'), 600);
+  });
+
   function applyPicker() {
     const showsCosts = pickerShowsCosts();
     // Draft: show only the characters that can be played on this turn: your pick -> your own,
@@ -451,7 +597,8 @@
     // Waiting room: characters already in a ban list (balancing or joker, shown under each player
     // as small portraits) aren't offered again in the ban picker.
     const banned = new Set();
-    if (location.pathname.startsWith('/waitingRoom')) {
+    const waiting = location.pathname.startsWith('/waitingRoom');
+    if (waiting) {
       for (const img of document.querySelectorAll('img')) {
         if (img.closest('.bada-pgrid')) continue;
         const m = img.src.match(CARD_IMG_RE);
@@ -502,13 +649,19 @@
       }
 
       // Hidden: not owned by the player this turn is about, or not selectable (selected stays).
+      // ADA 5 rules: balancing and joker bans are 5★ only, never the Traveler (ws-fix.js blocks them too).
+      const notBannable = waiting && settings.rules && ((meta && meta.rarity !== 5) || /^Voyageur/i.test(name));
       const hidden =
-        !selected && ((filter && (disabled || (target !== null && first[target] === null))) || banned.has(name));
+        !selected &&
+        ((filter && (disabled || (target !== null && first[target] === null))) || banned.has(name) || notBannable);
       setClass(item, 'bada-hide', hidden);
 
       const key = target ? costs[target] : Math.max(costs.p1 ?? -1, costs.p2 ?? -1);
       cards.push({
         item,
+        btn,
+        selected,
+        hidden,
         name,
         key: key ?? -1,
         rarity: meta?.rarity ?? 0,
@@ -518,6 +671,8 @@
       updatePortrait(img);
       updatePickerMeta(item, cons, costs);
     }
+
+    updateBanLimits(cards);
 
     if (settings.sort) {
       const collator = new Intl.Collator();
@@ -657,6 +812,11 @@
   function apply() {
     scheduled = false;
     applyCardSize();
+    // Tell the page-context script (ws-fix.js) whether to enforce the ADA 5 ban rules.
+    const rulesFlag = settings.rules ? '1' : '0';
+    if (document.documentElement.dataset.badaRules !== rulesFlag) document.documentElement.dataset.badaRules = rulesFlag;
+    applyBackground();
+    updateResetButton();
     if (location.pathname.startsWith('/waitingRoom') || location.pathname.startsWith('/draft')) {
       ensureSynergyTab(false);
       syncRoomSheet();
@@ -732,7 +892,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost';
+    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset';
     const relevant = mutations.some((m) => {
       const t = m.target;
       if (!(t instanceof Element)) return !t.parentElement?.closest(OURS);
@@ -748,7 +908,7 @@
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['class', 'style', 'src'],
+    attributeFilter: ['class', 'style', 'src', 'data-bada-sel', 'data-bada-max', 'data-bada-reset'],
   });
 
   ext.storage.onChanged.addListener((changes, area) => {

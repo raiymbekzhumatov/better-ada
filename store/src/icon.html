@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Extension icon. Rendered by store/build-images.sh: icon.html?s=16|32|48|128 (transparent background).
+     Store guideline: 128px icon = 96px artwork + 16px padding on each side. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+      svg {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="i" viewBox="0 0 128 128">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f6c98f" />
+          <stop offset="1" stop-color="#d98f43" />
+        </linearGradient>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#232831" />
+          <stop offset="1" stop-color="#0c0f14" />
+        </linearGradient>
+      </defs>
+      <!-- 96px artwork centred in 128 -->
+      <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#bg)" stroke="#383d46" stroke-width="2" />
+      <rect x="40" y="40" width="48" height="48" rx="8" transform="rotate(45 64 64)" fill="none" stroke="url(#g)" stroke-width="8" />
+      <rect x="54" y="54" width="20" height="20" rx="3" transform="rotate(45 64 64)" fill="url(#g)" />
+    </svg>
+    <script>
+      const s = parseInt(new URLSearchParams(location.search).get('s') || '128', 10);
+      const svg = document.getElementById('i');
+      svg.setAttribute('width', s);
+      svg.setAttribute('height', s);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+body {
+  margin: 0;
+  background: #0c0f14;
+  color: #f2f0eb;
+  font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+main {
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+h1 {
+  margin: 0 0 8px;
+  color: #efb16e;
+  font-size: 22px;
+}
+.hint {
+  color: #9aa0a8;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid #efb16e;
+  border-radius: 999px;
+  background: color-mix(in srgb, #efb16e 16%, transparent);
+  color: #efb16e;
+  font: 600 14px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.button.secondary {
+  border-color: #383d46;
+  background: none;
+  color: #c9ccd1;
+}
+.status {
+  min-height: 1.5em;
+}
+.status.error {
+  color: #ff8181;
+}
+.status.ok {
+  color: #7fd18b;
+}
+figure {
+  margin: 16px 0 0;
+}
+/* 16:9 screen mock-up using the same sizing rules as on the site. */
+.preview {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border: 1px solid #383d46;
+  border-radius: 12px;
+  background-color: #000;
+  background-position: center, center top;
+}
+figcaption {
+  margin-top: 6px;
+  color: #9aa0a8;
+  font-size: 12px;
+}

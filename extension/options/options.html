@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Better ADA — фон</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Better ADA — свой фон</h1>
+      <p class="hint">
+        Картинка заменяет фон ada.aspig.gg (поверх остаётся затемнение, как у сайта).
+        Только широкоформатные: соотношение сторон от 1.5 до 2.5 (от 3:2 до 21:9).
+        Если картинка уже экрана, она растягивается по ширине и повторяется по высоте;
+        если шире — подгоняется по высоте и обрезается по бокам.
+      </p>
+
+      <div class="actions">
+        <label class="button">
+          Выбрать картинку…
+          <input id="file" type="file" accept="image/*" hidden />
+        </label>
+        <button id="reset" type="button" class="button secondary">Вернуть фон сайта</button>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+
+      <figure id="previewBox" hidden>
+        <div id="preview" class="preview"></div>
+        <figcaption id="caption"></figcaption>
+      </figure>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

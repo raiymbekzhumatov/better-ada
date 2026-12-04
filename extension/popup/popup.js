@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 async function init() {
   const s = { ...BADA_DEFAULTS, ...(await api.storage.sync.get(BADA_DEFAULTS)) };
 
-  for (const k of ['sort', 'colors', 'costLabel', 'portraits', 'draftFilter']) {
+  for (const k of ['sort', 'colors', 'costLabel', 'portraits', 'draftFilter', 'rules']) {
     $(k).checked = s[k];
     $(k).addEventListener('change', () => api.storage.sync.set({ [k]: $(k).checked }));
   }
@@ -18,5 +18,7 @@ async function init() {
     api.storage.sync.set({ cardSize: v });
   });
 }
+
+$('bg').addEventListener('click', () => api.runtime.openOptionsPage());
 
 init().catch((e) => ($('status').textContent = String(e)));

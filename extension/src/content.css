@@ -288,6 +288,94 @@
   color: color-mix(in srgb, var(--bada-text) 30%, transparent);
 }
 
+/* ---------- Waiting room: ban limits (ADA 5 rules) ---------- */
+/* Can't be added any more: dimmed, lock, "not-allowed" cursor. */
+.bada-pcard.bada-locked {
+  cursor: not-allowed !important;
+  filter: grayscale(0.85) brightness(0.55);
+  opacity: 0.55;
+}
+.bada-pcard.bada-locked:hover {
+  border-color: color-mix(in srgb, var(--bada-danger) 55%, transparent) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bada-danger) 25%, transparent) !important;
+}
+.bada-pcard.bada-locked .bada-pinner::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(12, 15, 20, 0.85)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff8181' d='M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z'/%3E%3C/svg%3E")
+    no-repeat center / 10px;
+}
+.bada-pinner {
+  position: relative !important;
+}
+/* Refused click: shake + red flash. */
+@keyframes bada-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.bada-pcard.bada-shake {
+  animation: bada-shake 0.45s ease;
+  border-color: var(--bada-danger) !important;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--bada-danger) 60%, transparent) !important;
+}
+/* Counter on top of the picker grid. */
+.bada-limit {
+  order: -1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  box-sizing: border-box;
+  height: 26px;
+  margin-bottom: 2px;
+  padding: 0 12px;
+  border: 1px solid var(--bada-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bada-canvas) 92%, transparent);
+  color: var(--bada-text);
+  font: 600 13px/24px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bada-limit.bada-limit-full {
+  border-color: var(--bada-gold);
+  color: var(--bada-gold);
+}
+.bada-limit.bada-limit-none {
+  border-color: var(--bada-danger);
+  color: var(--bada-danger);
+}
+
+/* "Reset pre-bans" button under ADA's ban buttons. */
+.bada-reset {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--bada-danger) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bada-canvas) 85%, transparent);
+  color: var(--bada-danger);
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.bada-reset:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bada-danger) 18%, var(--bada-canvas));
+}
+.bada-reset:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
 /* ---------- Draft: pick columns ---------- */
 .bada-pickcol {
   gap: 6px !important;
@@ -404,6 +492,15 @@
 .bada-bbadge,
 .bada-bbadge * {
   font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+}
+
+/* ---------- Custom background ---------- */
+html.bada-has-bg .bada-bg-target {
+  background-image: linear-gradient(#000b, #000b), var(--bada-bg) !important;
+  background-size: auto, var(--bada-bg-size, 100% auto) !important;
+  background-repeat: no-repeat, var(--bada-bg-repeat, repeat-y) !important;
+  background-position: center, center top !important;
+  background-attachment: scroll, scroll !important;
 }
 
 /* ---------- Synergies tab ---------- */

@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Chrome Web Store screenshot (1280x800). Rendered by store/build-images.sh: screenshot.html?n=1..5 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 800px;
+        overflow: hidden;
+        background: radial-gradient(120% 90% at 50% 0%, #1b2029 0%, #0c0f14 60%);
+        color: #f2f0eb;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        height: 118px;
+        padding: 0 56px;
+        box-sizing: border-box;
+      }
+      .mark {
+        width: 46px;
+        height: 46px;
+        flex: none;
+      }
+      h1 {
+        margin: 0;
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      h1 b {
+        color: #efb16e;
+        font-weight: 700;
+      }
+      p {
+        margin: 6px 0 0;
+        color: #9aa0a8;
+        font-size: 18px;
+      }
+      .shot {
+        position: absolute;
+        left: 50%;
+        top: 128px;
+        transform: translateX(-50%);
+        height: 640px;
+        border: 1px solid #383d46;
+        border-radius: 14px;
+        box-shadow:
+          0 0 0 6px rgba(239, 177, 110, 0.06),
+          0 24px 60px rgba(0, 0, 0, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f6c98f" />
+            <stop offset="1" stop-color="#d98f43" />
+          </linearGradient>
+        </defs>
+        <rect x="9" y="9" width="30" height="30" rx="5" transform="rotate(45 24 24)" fill="none" stroke="url(#g)" stroke-width="3.5" />
+        <rect x="18" y="18" width="12" height="12" rx="2" transform="rotate(45 24 24)" fill="url(#g)" />
+      </svg>
+      <div>
+        <h1 id="title"></h1>
+        <p id="sub"></p>
+      </div>
+    </header>
+    <img class="shot" id="shot" alt="" />
+    <script>
+      const slides = [
+        {
+          img: 'box.jpg',
+          title: 'Your box, <b>sorted by cost</b>',
+          sub: 'Abyss-style cards: portraits, rarity colours, constellation & level, cost and synergies under each character.',
+        },
+        {
+          img: 'waiting-room.jpg',
+          title: 'Waiting room: <b>both players at a glance</b>',
+          sub: 'Constellations and sheet costs of player 1 (blue) and player 2 (red) on every card of the ban picker.',
+        },
+        {
+          img: 'draft.jpg',
+          title: 'Draft: <b>only what you can play</b>',
+          sub: 'Your pick shows your characters, your ban the opponent’s — sorted by cost. Picks with constellation and cost.',
+        },
+        {
+          img: 'ban-rules.jpg',
+          title: 'ADA 5 ban rules, <b>enforced</b>',
+          sub: 'No more bans than the balancing grants, 5★ only, no Traveler — plus a one-click reset and the joker-ban fix.',
+        },
+        {
+          img: 'background.jpg',
+          title: 'Your own <b>background</b>',
+          sub: 'Pick any widescreen image for ada.aspig.gg — it fits, repeats or crops to your screen.',
+        },
+      ];
+      const n = Math.min(Math.max(parseInt(new URLSearchParams(location.search).get('n') || '1', 10), 1), slides.length);
+      const s = slides[n - 1];
+      document.getElementById('title').innerHTML = s.title;
+      document.getElementById('sub').textContent = s.sub;
+      document.getElementById('shot').src = `img/${s.img}`;
+    </script>
+  </body>
+</html>

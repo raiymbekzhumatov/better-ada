@@ -5,5 +5,6 @@ const BADA_DEFAULTS = {
   costLabel: true,
   portraits: true,
   draftFilter: true, // draft: only the characters playable this turn
+  rules: true, // block bans the ADA 5 rules forbid (counts, 5★ only, no Traveler)
   cardSize: 80, // card width in px (abyss.darte.gg uses 80)
 };
