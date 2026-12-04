@@ -28,24 +28,84 @@
   background: linear-gradient(150deg, color-mix(in srgb, var(--bada-rarity4) 60%, var(--bada-surface)), var(--bada-surface)) !important;
 }
 
-/* "Кост: N" under each owned card; extra row gap keeps it with its own card. */
+/* ADA's C0–C6 toggle row is replaced by the top-right picker (it stays in the DOM, hidden,
+ * and the picker clicks it). Without it the card is just the portrait. */
+.bada-grid .MuiCardActions-root {
+  display: none !important;
+}
+.bada-grid > * > .MuiCard-root,
+.bada-grid .bada-inner {
+  height: auto !important;
+}
+
+/* Level (left) and constellation (right) pickers share the top edge of a 107.5px-wide card,
+ * so ADA's 60px level select is slimmed to ~45px and the constellation picker matches it. */
+.bada-grid .bada-inner .MuiSelect-select {
+  padding-left: 9px !important;
+  padding-right: 20px !important;
+}
+.bada-grid .bada-inner .MuiSelect-icon {
+  right: 3px !important;
+}
+
+/* Constellation picker, matching ADA's level select (same height, colours and radius). */
+.bada-cons {
+  position: absolute;
+  top: 0;
+  right: 2.5px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 45px;
+  height: 31.35px;
+  margin: 0;
+  padding: 0 18px 0 9px;
+  border: 0.83px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(25, 28, 40, 0.667)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E")
+    no-repeat right 3px center / 15px;
+  color: #fff;
+  font: inherit;
+  font-size: 10px;
+  line-height: 14.4px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+}
+.bada-cons:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.8);
+}
+.bada-cons:disabled {
+  color: rgba(255, 255, 255, 0.5);
+  cursor: default;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' fill-opacity='0.3' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+}
+.bada-cons option {
+  background: #191c28;
+  color: #fff;
+}
+
+/* Cost under each owned card: "55" or "55 +5" (synergies). */
 .bada-grid {
-  row-gap: 0.9rem !important;
+  row-gap: 0.6rem !important;
 }
 .bada-cost-label {
-  margin-top: 3px;
+  max-width: 100%;
+  overflow: hidden;
+  margin-top: 2px;
   text-align: center;
+  text-overflow: ellipsis;
   color: #efb16e;
-  font: 600 13px/16px system-ui, sans-serif;
+  font: 700 14px/17px system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
 }
 .bada-cost-sub {
   color: #9aa0a8;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 13px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* ---------- Synergies tab ---------- */

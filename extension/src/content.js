@@ -82,7 +82,16 @@
     return cost;
   }
 
-  const isProfileImg = (img) => /\/assets\/genshin\/characters\/[^/]+\/profile\.png/.test(img.src);
+  // Card images: ADA renders .../<name>/profile.png (splash art); we may swap it for
+  // .../<name>/thumb.png (ADA's own square portrait, also used on its balancing page).
+  const CARD_IMG_RE = /\/assets\/genshin\/characters\/([^/]+)\/(profile|thumb)\.png/;
+  const isProfileImg = (img) => CARD_IMG_RE.test(img.src) && !img.closest('.bada-syn-root');
+
+  function updatePortrait(img) {
+    const [, , kind] = img.src.match(CARD_IMG_RE) ?? [];
+    const want = settings.portraits ? 'thumb' : 'profile';
+    if (kind && kind !== want) img.src = img.src.replace(`/${kind}.png`, `/${want}.png`);
+  }
 
   function gridItemOf(img) {
     let el = img;
@@ -94,7 +103,7 @@
   }
 
   function readCard(item, img) {
-    const name = img.title || decodeURIComponent(img.src.match(/characters\/([^/]+)\/profile/)?.[1] ?? '');
+    const name = img.title || decodeURIComponent(img.src.match(CARD_IMG_RE)?.[1] ?? '');
     const owned = !/grayscale/.test(getComputedStyle(img).filter);
     let constellation;
     if (owned) {
@@ -127,6 +136,41 @@
 
   function setClass(el, cls, on) {
     if (el && el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
+  }
+
+  // Constellation picker in the card's top-right corner, styled like ADA's level select.
+  // ADA's own C0–C6 toggle row is hidden by CSS; picking a value clicks the matching (hidden)
+  // toggle so React state, saving and the box score work exactly as before.
+  function updateConsSelect(c, inner) {
+    if (!inner) return;
+    let select = inner.querySelector(':scope > .bada-cons');
+    if (!c.owned) {
+      select?.remove();
+      return;
+    }
+    const toggles = [...c.item.querySelectorAll('.MuiToggleButton-root')];
+    if (!select) {
+      select = document.createElement('select');
+      select.className = 'bada-cons';
+      select.title = 'Созвездие';
+      for (let i = 0; i <= 6; i++) select.append(new Option(`C${i}`, String(i)));
+      select.addEventListener('click', (e) => e.stopPropagation());
+      select.addEventListener('change', () => {
+        const item = select.closest('.bada-grid > *');
+        const target = [...item.querySelectorAll('.MuiToggleButton-root')].find((b) => b.textContent.trim() === select.value);
+        // ADA removes the character when its current constellation is clicked again, so only click a different one.
+        if (target && Number(select.value) !== currentConstellation(item)) target.click();
+      });
+      inner.appendChild(select);
+    }
+    const value = String(c.constellation);
+    if (select.value !== value) select.value = value;
+    const disabled = toggles.length > 0 && toggles.every((b) => b.disabled);
+    if (select.disabled !== disabled) select.disabled = disabled;
+  }
+
+  function currentConstellation(item) {
+    return Math.max(0, item.querySelectorAll('.MuiToggleButton-root.Mui-selected').length - 1);
   }
 
   // ---------- Synergies tab ----------
@@ -313,6 +357,8 @@
       setClass(inner, 'bada-inner', true);
       setClass(inner, 'bada-r5', settings.colors && c.rarity === 5);
       setClass(inner, 'bada-r4', settings.colors && c.rarity === 4);
+      updatePortrait(c.img);
+      updateConsSelect(c, inner);
       updateLabel(c.item, settings.costLabel ? c.cost : undefined, c.synergy);
     }
 
@@ -347,13 +393,14 @@
       label.className = 'bada-cost-label';
       item.appendChild(label);
     }
-    const main = `Кост: ${cost}`;
-    const sub = synergy ? `${cost - synergy} + ${synergy} син.` : '';
+    // "55" or "55 +5" (character cost + synergies).
+    const main = String(cost - synergy);
+    const sub = synergy ? ` +${synergy}` : '';
     if (label.textContent !== main + sub) {
-      const subEl = sub ? Object.assign(document.createElement('div'), { className: 'bada-cost-sub', textContent: sub }) : null;
+      const subEl = sub ? Object.assign(document.createElement('span'), { className: 'bada-cost-sub', textContent: sub }) : null;
       label.replaceChildren(main, ...(subEl ? [subEl] : []));
     }
-    const title = synergy ? `${cost - synergy} за персонажа + ${synergy} за синергии` : '';
+    const title = synergy ? `Итого ${cost}: ${cost - synergy} за персонажа + ${synergy} за синергии` : `Кост ${cost}`;
     if (label.title !== title) label.title = title;
   }
 
@@ -369,7 +416,9 @@
       const t = m.target;
       if (!(t instanceof Element)) return !t.parentElement?.closest('.bada-syn-root');
       if (t.classList.contains('bada-cost-label')) return false;
-      if (t.closest('.bada-syn-root')) return false;
+      if (t.closest('.bada-syn-root, .bada-cons')) return false;
+      if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-cons')))
+        return false;
       if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-syn-root')))
         return false;
       if (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n.classList?.contains('bada-cost-label')))

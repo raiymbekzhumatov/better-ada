@@ -3,5 +3,6 @@ const BADA_DEFAULTS = {
   sort: true,
   colors: true,
   costLabel: true,
+  portraits: true,
   scale: 0.6,
 };
