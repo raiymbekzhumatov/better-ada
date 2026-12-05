@@ -21,7 +21,7 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
   (missing character, constellation too low, marked unavailable). Filters: all / with my characters / active.
 - **One look for everything added**: dark panels, gold accent and ADA's player colours from one set of CSS
   variables, in the system font (ADA uses GenshinImpact), each piece marked with the extension's small gold
-  diamond; a quiet "◆ Better ADA by gitv.xyz" label sits after ADA's social links in the top bar. On the
+  diamond; a quiet "◆ Better ADA" label with the gitv.xyz logo (linking to the site) sits after ADA's social links in the top bar. On the
   end-of-draft screen "Оружие", "Судья" and "Итог драфта" are pills next to "Replay"; only one panel is open
   at a time.
 - **Portraits instead of splash art**: card images switch from ADA's `.../<name>/profile.png` to

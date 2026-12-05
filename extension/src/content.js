@@ -886,7 +886,7 @@
     }
   }
 
-  // ---------- "Better ADA by gitv.xyz" in ADA's top bar ----------
+  // ---------- "Better ADA" + the gitv.xyz logo in ADA's top bar ----------
   // Appended after ADA's social links (the row that starts with the aspig.gg logo). Small, muted and
   // in the system font, so it reads as an add-on without competing with ADA's own header.
   let navLabel = null;
@@ -900,10 +900,10 @@
     link.href = 'https://gitv.xyz';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'gitv.xyz';
-    const by = el('span', 'bada-nav-by');
-    by.append('by ', link);
-    navLabel.append(el('i', 'bada-nav-mark'), el('b', '', 'Better ADA'), by);
+    link.className = 'bada-nav-gitv';
+    link.title = 'by gitv.xyz';
+    link.setAttribute('aria-label', 'by gitv.xyz');
+    navLabel.append(el('i', 'bada-nav-mark'), el('b', '', 'Better ADA'), link);
     row.appendChild(navLabel);
   }
 

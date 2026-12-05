@@ -838,7 +838,8 @@ html.bada-has-bg .bada-bg-target {
   outline-offset: 2px;
 }
 
-/* "Better ADA by gitv.xyz" in ADA's top bar: small, muted, system font; brighter on hover. */
+/* "Better ADA" + the gitv.xyz logo (from the gitv repo, web/public/Logo-116.jpg, 44 px, inlined so no
+   web-accessible resource or request is needed) in ADA's top bar: small, muted; brighter on hover. */
 .bada-nav {
   display: inline-flex;
   align-items: center;
@@ -860,19 +861,20 @@ html.bada-has-bg .bada-bg-target {
   color: color-mix(in srgb, var(--bada-gold) 85%, transparent);
   font-weight: 600;
 }
-.bada-nav a {
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px dotted transparent;
+.bada-nav-gitv {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: #000 url('data:image/jpeg;base64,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') center / cover no-repeat;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bada-gold) 30%, transparent);
+  opacity: 0.85;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
 }
-.bada-nav a:hover {
-  color: var(--bada-text);
-  border-bottom-color: currentColor;
-}
-@media (max-width: 520px) {
-  .bada-nav .bada-nav-by {
-    display: none;
-  }
+.bada-nav-gitv:hover {
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--bada-gold);
 }
 
 /* Invite link pill in the waiting room, next to ADA's "Quitter" (position set by invite.js). */
