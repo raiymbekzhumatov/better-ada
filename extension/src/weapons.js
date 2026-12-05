@@ -155,10 +155,34 @@
     return lines.join('\n');
   }
 
+  // Totals, team totals, points and warnings are updated in place (no rebuild): focus and Tab order
+  // survive while filling the 8 rows.
+  function updateTotals(teams) {
+    const refs = ui.refs;
+    if (!refs) return;
+    const limit = limitValue();
+    refs.limitWarn.hidden = !(limit !== null && limit !== Infinity && limit < 16);
+    teams.forEach((picks, p) => {
+      const slots = ui.data.players[p] ?? {};
+      const r = refs.players[p];
+      const total = picks.reduce((n, name) => n + pointsOf(slots[name]), 0);
+      const over = limit !== null && limit !== Infinity && total > limit;
+      r.total.textContent = `${fmt(total)}${limit === null ? '' : limit === Infinity ? ' / ∞' : ` / ${limit}`}`;
+      r.total.classList.toggle('bada-wp-over', over);
+      r.total.classList.toggle('bada-wp-ok', !over && limit !== null);
+      r.warn.textContent = over ? `превышение на ${fmt(total - limit)}` : '';
+      r.teams.forEach((t) => {
+        t.label.textContent = `Команда ${t.index + 1} · ${fmt(t.names.reduce((n, name) => n + pointsOf(slots[name]), 0))}`;
+      });
+      for (const [name, el] of r.pts) el.textContent = slots[name]?.weapon ? fmt(pointsOf(slots[name])) : '–';
+    });
+  }
+
   function render(teams) {
     const panel = ui.root.querySelector('.bada-wp-panel');
     const scroll = panel.querySelector('.bada-wp-body')?.scrollTop ?? 0;
     panel.replaceChildren();
+    const refs = { players: [], limitWarn: null };
 
     const head = el('div', 'bada-wp-head');
     head.append(el('div', 'bada-wp-title', 'Очки оружия'));
@@ -166,7 +190,6 @@
     close.type = 'button';
     close.addEventListener('click', () => {
       ui.open = false;
-      ui.signature = '';
       refresh();
     });
     head.append(close);
@@ -187,44 +210,40 @@
     inf.type = 'checkbox';
     inf.checked = ui.data.limit === 'inf';
     infLabel.append(inf, document.createTextNode(' ∞'));
-    limitInput.addEventListener('change', () => {
+    const onLimit = () => {
       ui.data.limit = limitInput.value;
       save();
-      ui.signature = '';
-      refresh();
-    });
+      updateTotals(teams);
+    };
+    limitInput.addEventListener('input', onLimit);
+    limitInput.addEventListener('change', onLimit);
     inf.addEventListener('change', () => {
-      ui.data.limit = inf.checked ? 'inf' : '';
+      ui.data.limit = inf.checked ? 'inf' : limitInput.value;
+      limitInput.disabled = inf.checked;
       save();
-      ui.signature = '';
-      refresh();
+      updateTotals(teams);
     });
-    limitRow.append(limitInput, infLabel);
-    const limit = limitValue();
-    if (limit !== null && limit !== Infinity && limit < 16) limitRow.append(el('span', 'bada-wp-warn', 'по регламенту не меньше 16'));
+    refs.limitWarn = el('span', 'bada-wp-warn', 'по регламенту не меньше 16');
+    limitRow.append(limitInput, infLabel, refs.limitWarn);
     panel.append(limitRow);
 
     const body = el('div', 'bada-wp-body');
     teams.forEach((picks, p) => {
       const slots = (ui.data.players[p] ??= {});
+      const pref = { total: null, warn: null, teams: [], pts: new Map() };
       const section = el('section', `bada-wp-player bada-wp-p${p + 1}`);
-      const total = picks.reduce((n, name) => n + pointsOf(slots[name]), 0);
-      const over = limit !== null && limit !== Infinity && total > limit;
       const head2 = el('div', 'bada-wp-phead');
       head2.append(el('span', 'bada-wp-pname', `Игрок ${p + 1}`));
-      const totalEl = el(
-        'span',
-        `bada-wp-total${over ? ' bada-wp-over' : limit !== null ? ' bada-wp-ok' : ''}`,
-        `${fmt(total)}${limit === null ? '' : limit === Infinity ? ' / ∞' : ` / ${limit}`}`
-      );
-      head2.append(totalEl);
-      if (over) head2.append(el('span', 'bada-wp-warn', `превышение на ${fmt(total - limit)}`));
+      pref.total = el('span', 'bada-wp-total');
+      pref.warn = el('span', 'bada-wp-warn');
+      head2.append(pref.total, pref.warn);
       section.append(head2);
 
       [picks.slice(0, 4), picks.slice(4)].forEach((team, t) => {
         if (!team.length) return;
-        const teamTotal = team.reduce((n, name) => n + pointsOf(slots[name]), 0);
-        section.append(el('div', 'bada-wp-team', `Команда ${t + 1} · ${fmt(teamTotal)}`));
+        const label = el('div', 'bada-wp-team');
+        pref.teams.push({ label, names: team, index: t });
+        section.append(label);
         for (const name of team) {
           const slot = (slots[name] ??= { weapon: '', ref: 1 });
           const type = charTypes?.get(name) ?? null;
@@ -235,11 +254,11 @@
           img.loading = 'lazy';
           const who = el('div', 'bada-wp-who');
           who.append(el('div', 'bada-wp-name', name), el('div', 'bada-wp-type', type ? TYPE_RU[type] ?? type : ''));
-          const pts = el('div', 'bada-wp-pts', slot.weapon ? fmt(pointsOf(slot)) : '–');
+          const pts = el('div', 'bada-wp-pts');
+          pref.pts.set(name, pts);
           const onChange = () => {
             save();
-            ui.signature = '';
-            refresh();
+            updateTotals(teams);
           };
           row.append(
             img,
@@ -257,6 +276,7 @@
           section.append(row);
         }
       });
+      refs.players[p] = pref;
       body.append(section);
     });
     panel.append(body);
@@ -284,6 +304,8 @@
     });
     foot.append(copy, reset);
     panel.append(foot);
+    ui.refs = refs;
+    updateTotals(teams);
   }
 
   // ---------- main ----------
@@ -313,8 +335,8 @@
       return;
     }
     if (!ui.data) return;
-    // Re-render only when the picks/order or the data changed (keeps focus and scroll).
-    const signature = JSON.stringify([teams, ui.data, !!charTypes]);
+    // Rebuild only when the picks or their order change (or weapon types arrive); edits update in place.
+    const signature = JSON.stringify([teams, !!charTypes]);
     if (signature === ui.signature) return;
     ui.signature = signature;
     render(teams);
