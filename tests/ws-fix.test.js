@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-function setup() {
+function setup(extra = {}) {
   const sent = [];
   const listeners = {};
   const dataset = {};
@@ -49,6 +49,7 @@ function setup() {
     Number,
     Array,
   };
+  Object.assign(g, extra);
   g.XMLHttpRequest.prototype = { open() {} };
   g.window = g;
   const src = fs.readFileSync(path.join(__dirname, '../extension/src/ws-fix.js'), 'utf8');
@@ -127,5 +128,29 @@ const c = (name) => ({ name });
     assert.deepStrictEqual(d.bans[2], ['Skirk']);
     console.log('ok 5 draft published');
   } else console.log('skip 5 (no publishDraft on this branch)');
+}
+// 6) invite links: the room this client is in, and the open rooms list
+{
+  const t = setup();
+  t.recv('update-room', { params: { name: 'Finale ADA', privateRoom: true, solo: false } });
+  assert.strictEqual(t.dataset.badaRoom, 'Finale ADA');
+  assert.strictEqual(t.dataset.badaRoomPrivate, '1');
+  t.recv('rooms-list', [{ name: 'Finale ADA', state: 'InWaitingRoom', privateRoom: true }, { name: 'open', privateRoom: false }]);
+  assert.deepStrictEqual(JSON.parse(t.dataset.badaRooms), [['Finale ADA', true], ['open', false]]);
+  console.log('ok 6 room name and rooms list published');
+}
+// 7) an invite link's hash is stored for invite.js and removed from the address bar
+{
+  const store = {};
+  let replaced = null;
+  const t = setup({
+    location: { hash: '#bada-join=' + encodeURIComponent('Salle #1 é'), pathname: '/', search: '' },
+    history: { state: null, replaceState: (_s, _t, url) => (replaced = url) },
+    sessionStorage: { setItem: (k, v) => (store[k] = v) },
+  });
+  assert.strictEqual(JSON.parse(store['bada-join']).name, 'Salle #1 é');
+  assert.strictEqual(replaced, '/');
+  assert.ok(t.ws, 'socket still patched');
+  console.log('ok 7 invite hash captured');
 }
 console.log('all ws-fix tests passed');

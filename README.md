@@ -117,6 +117,16 @@ When it's your turn, a pulsing banner in your player colour sits on top of the g
 while the tab is in the background its title blinks "▶ Твой ход". The turn is read from ADA's pulsing slot, your
 role from the server's `update-role` (ws-fix.js). No alert in solo rooms.
 
+## Invite link (online rooms, private included)
+
+ADA shows private rooms as "Salon privé" and won't let anyone click them; the only way in is to type the exact
+room name and press "Créer". In the waiting room of an online room, **"Пригласить по ссылке"** (next to
+"Quitter") copies `https://ada.aspig.gg/#bada-join=<room name>`. The other player opens it (with Better ADA,
+logged in or not — it waits through the Discord login) and lands in the room: the extension checks the room is
+still open in ADA's own rooms list, fills the name and the "Privé" box and presses "Créer" for them, then they
+take a player seat as usual. A closed room gets a short note and nothing is created. Without the extension the
+link just opens ADA; the button's tooltip shows the room name to type instead.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
@@ -194,6 +204,7 @@ extension/
   src/box-guard.js     unsaved "Ma box" changes guard
   src/quick-search.js  type anywhere to search
   src/turn-alert.js    "your turn" banner / tab title
+  src/invite.js        invite link for online rooms + auto-join
   src/*.css            styles
   src/settings.js      shared defaults
   popup/               settings UI

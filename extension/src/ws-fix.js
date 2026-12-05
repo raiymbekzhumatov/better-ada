@@ -18,6 +18,19 @@
  *    The content script can switch this off (popup), via <html data-bada-rules="0">.
  */
 (() => {
+  // Invite links (https://ada.aspig.gg/#bada-join=<room name>, made by invite.js in the waiting room):
+  // remember the room for invite.js before ADA's router can drop the hash, and clean the address bar.
+  // sessionStorage survives the Discord login round trip in the same tab.
+  try {
+    const m = location.hash.match(/^#bada-join=(.+)$/);
+    if (m) {
+      sessionStorage.setItem('bada-join', JSON.stringify({ name: decodeURIComponent(m[1]), at: Date.now() }));
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+  } catch {
+    /* malformed link: ignore */
+  }
+
   const Native = window.WebSocket;
   if (!Native || Native.__badaPatched) return;
 
@@ -112,6 +125,13 @@
       state.sel = null;
       publish();
     }
+    // Open rooms (the server sends them to every client, private ones included) for invite.js:
+    // data-bada-rooms='[["name", isPrivate], …]'.
+    if (event === 'rooms-list' && Array.isArray(payload)) {
+      const json = JSON.stringify(payload.map((r) => [String(r?.name ?? ''), !!r?.privateRoom]));
+      if (document.documentElement && document.documentElement.dataset.badaRooms !== json) document.documentElement.dataset.badaRooms = json;
+      return;
+    }
     if ((event === 'picks-order-p1' || event === 'picks-order-p2') && Array.isArray(payload)) {
       state.draft.picks[event.endsWith('1') ? 1 : 2] = payload;
       publishDraft();
@@ -122,6 +142,13 @@
       state.solo = !!payload.params.solo;
       if (document.documentElement) document.documentElement.dataset.badaSolo = state.solo ? '1' : '0';
       if (payload.params.sheet?.name) state.sheetName = payload.params.sheet.name;
+      // The room this client is in, for invite.js's link: data-bada-room / data-bada-room-private.
+      const root = document.documentElement;
+      if (root && typeof payload.params.name === 'string') {
+        if (root.dataset.badaRoom !== payload.params.name) root.dataset.badaRoom = payload.params.name;
+        const priv = payload.params.privateRoom ? '1' : '0';
+        if (root.dataset.badaRoomPrivate !== priv) root.dataset.badaRoomPrivate = priv;
+      }
     }
     for (const n of [1, 2]) {
       const p = payload[`player${n}`];

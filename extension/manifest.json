@@ -31,7 +31,8 @@
         "src/referee-calc.js",
         "src/referee.js",
         "src/quick-search.js",
-        "src/turn-alert.js"
+        "src/turn-alert.js",
+        "src/invite.js"
       ],
       "css": [
         "src/content.css",

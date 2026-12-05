@@ -1006,7 +1006,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-nav, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-endbtn, .bada-rf-root, .bada-score, .bada-turn';
+    const OURS = '#bada-toast, .bada-syn-root, .bada-nav, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-endbtn, .bada-rf-root, .bada-score, .bada-turn';
     const relevant = mutations.some((m) => {
       const t = m.target;
       // Text changes (characterData) only matter inside ADA's selects (a card's level, the sheet

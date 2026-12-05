@@ -874,3 +874,35 @@ html.bada-has-bg .bada-bg-target {
     display: none;
   }
 }
+
+/* Invite link pill in the waiting room, next to ADA's "Quitter" (position set by invite.js). */
+.bada-invite {
+  position: fixed;
+  z-index: 1200;
+  margin: 0;
+  transform: translateY(-50%);
+}
+.bada-invite.bada-invite-free {
+  top: auto;
+  bottom: 16px;
+  transform: none;
+}
+
+/* Short hints (blocked ban, invite link…): one toast for every script. */
+#bada-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  z-index: 2147483647;
+  max-width: min(90vw, 520px);
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border: 1px solid var(--bada-danger);
+  border-radius: 10px;
+  background: rgba(12, 15, 20, 0.95);
+  color: var(--bada-text);
+  font: 500 13px/1.4 var(--bada-font);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
