@@ -31,7 +31,28 @@
     bans: { 1: { b: [], j: [] }, 2: { b: [], j: [] } }, // bans on the server, per player (b = balancing, j = joker)
     ws: null, // ADA's socket
     resetting: null, // { sides, at } while a "reset pre-bans" is in progress
+    draft: { picks: { 1: [], 2: [] }, bans: { 1: [], 2: [] } }, // from "update-draft" / "picks-order-pN"
+    names: { 1: '', 2: '' }, // players' pseudos
+    sheetName: '',
   };
+
+  // The draft as the server has it, for the content script's "draft summary" (data-bada-draft on <html>).
+  let draftJson = '';
+  function publishDraft() {
+    const pick = (c, n) => ({ name: c?.name, c: c?.[`p${n}Constellation`], l: c?.[`p${n}Level`] });
+    const data = {
+      names: state.names,
+      sheet: state.sheetName,
+      picks: { 1: state.draft.picks[1].map((c) => pick(c, 1)), 2: state.draft.picks[2].map((c) => pick(c, 2)) },
+      bans: { 1: state.draft.bans[1].map((c) => c?.name), 2: state.draft.bans[2].map((c) => c?.name) },
+      balancing: { 1: state.bans[1].b.map((c) => c?.name), 2: state.bans[2].b.map((c) => c?.name) },
+      joker: { 1: state.bans[1].j.map((c) => c?.name), 2: state.bans[2].j.map((c) => c?.name) },
+    };
+    const json = JSON.stringify(data);
+    if (json === draftJson || !document.documentElement) return;
+    draftJson = json;
+    document.documentElement.dataset.badaDraft = json;
+  }
 
   // Share what the content script needs for its visual hints, on <html>:
   // data-bada-sel="balancing|Player 1" (picker open) and data-bada-max="10" (allowed bans, '' = unknown).
@@ -88,8 +109,27 @@
       state.sel = null;
       publish();
     }
+    if ((event === 'picks-order-p1' || event === 'picks-order-p2') && Array.isArray(payload)) {
+      state.draft.picks[event.endsWith('1') ? 1 : 2] = payload;
+      publishDraft();
+      return;
+    }
     if (!payload || typeof payload !== 'object') return;
-    if (payload.params && typeof payload.params === 'object') state.solo = !!payload.params.solo;
+    if (payload.params && typeof payload.params === 'object') {
+      state.solo = !!payload.params.solo;
+      if (payload.params.sheet?.name) state.sheetName = payload.params.sheet.name;
+    }
+    for (const n of [1, 2]) {
+      const p = payload[`player${n}`];
+      if (p && typeof p === 'object' && p.pseudo) state.names[n] = p.pseudo;
+    }
+    if (event === 'update-draft') {
+      for (const n of [1, 2]) {
+        if (Array.isArray(payload[`picksPlayer${n}`])) state.draft.picks[n] = payload[`picksPlayer${n}`];
+        if (Array.isArray(payload[`bansPlayer${n}`])) state.draft.bans[n] = payload[`bansPlayer${n}`];
+      }
+      publishDraft();
+    }
 
     const hasJoker = 'jokerBansPlayer1' in payload || 'jokerBansPlayer2' in payload;
     const hasBalancing = 'balancingBansPlayer1' in payload || 'balancingBansPlayer2' in payload;
@@ -102,6 +142,7 @@
       }
       if (event === 'update-room' && state.resetting && Date.now() - state.resetting.at < 10000) checkReset();
       publish();
+      publishDraft();
     }
 
     if (event === 'joker-ban') {

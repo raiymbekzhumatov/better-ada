@@ -69,6 +69,13 @@ columns R1..R5 of "Configuration armes"). Team and player totals are checked aga
 or ∞, as in the sheet). "Скопировать для Discord" copies a text summary. Saved per draft in `storage.local`; nothing is
 sent anywhere. Runs inside content.js's update pass (`globalThis.BADA_HOOKS`), no extra observer.
 
+## Draft summary (end of draft)
+
+An **"Итог драфта"** button next to ADA's "Rejouer" copies a plain-text summary for Discord: players and sheet,
+balancing and joker bans, draft bans, and both teams in their current order with constellation, level and sheet
+cost per character and per team. The data comes from the server's own `update-draft` / `picks-order-pN` events
+(followed by `ws-fix.js`), not from scraping the screen.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
@@ -116,10 +123,14 @@ into `store/images/` (and `extension/icons/`).
 The same zip is uploaded at https://addons.mozilla.org/developers/ (manifest declares
 `data_collection_permissions: none`, required for new add-ons). See `store/STORE.md` for the listing texts.
 
+
 ## Tests
 
 ```bash
 node tests/ws-fix.test.js     # replays ADA socket messages against ws-fix.js
+
+
+node tests/summary.test.js    # draft summary text
 ```
 
 ## Build
