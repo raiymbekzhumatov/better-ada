@@ -99,6 +99,13 @@ ADA only shows "Score de box" with a sheet selected. In "Ma box" (where you edit
 shows the live score with the active sheet: base cost of every character in the box + each active synergy once,
 the same model as ADA's `/box/score` (checked live earlier: 974 + 85 = 1059 = server). Hover: base vs synergies.
 
+## Type to search
+
+Typing a letter anywhere (outside a field, no dialog open) focuses ADA's own "Chercher" field so the browser types
+the letter there — no click needed, handy with the draft timer. Escape clears the search (ADA's clear button). In
+the draft and the waiting room, Enter in the search picks the character when exactly one selectable card is left
+(selection only — "Verrouiller"/"Bannir" is still yours to press).
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark

@@ -29,7 +29,8 @@
         "src/summary.js",
         "src/box-guard.js",
         "src/referee-calc.js",
-        "src/referee.js"
+        "src/referee.js",
+        "src/quick-search.js"
       ],
       "css": [
         "src/content.css",
