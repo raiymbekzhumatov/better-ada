@@ -87,6 +87,14 @@ Only ada.aspig.gg / api.aspig.gg are contacted, with your existing ADA login coo
 **Firefox (140+)**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → pick `extension/manifest.json`.
 On first use, allow the extension to access the sites if Firefox asks.
 
+## Performance
+
+One MutationObserver drives everything; a pass is scheduled at most every 60 ms. Text changes only count inside
+ADA's selects (card level, sheet), so the draft/preparation timers ticking every second don't trigger passes.
+Computed styles are cached per element and only re-read when its class or inline style changes (ADA's styles come
+from class names), so a pass doesn't force style recalculation card by card. Synthetic 124-card box page,
+headless Chrome: a pass after a change 5.8 ms → 2.3 ms; a ticking timer 30 passes / 155 ms per 3 s → none.
+
 ## Chrome Web Store
 
 Listing texts, permission justifications and reviewer notes: `store/STORE.md`; privacy policy: `PRIVACY.md`;
