@@ -59,6 +59,12 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - Screen = server: after every `balanced-ban` the room is re-read (`get-room`), so ADA's screen ends up exactly as
   the server has it; empty ban sections ADA leaves with only their title are hidden.
 
+## "Your turn" alert (draft, multiplayer)
+
+When it's your turn, a pulsing banner in your player colour sits on top of the grid ("Твой ход: бан" / "пик"), and
+while the tab is in the background its title blinks "▶ Твой ход". The turn is read from ADA's pulsing slot, your
+role from the server's `update-role` (ws-fix.js). No alert in solo rooms.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark

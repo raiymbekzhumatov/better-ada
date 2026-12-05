@@ -23,7 +23,8 @@
       ],
       "js": [
         "src/settings.js",
-        "src/content.js"
+        "src/content.js",
+        "src/turn-alert.js"
       ],
       "css": [
         "src/content.css"

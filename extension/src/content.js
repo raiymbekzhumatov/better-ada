@@ -590,6 +590,7 @@
     // Draft: show only the characters that can be played on this turn: your pick -> your own,
     // your ban -> the opponent's (and the same for the opponent's turns); sort by that player's cost.
     const step = draftStep();
+    globalThis.BADA_DRAFT_STEP = step; // shared with turn-alert.js
     const target = step ? (step.action === 'Pick' ? step.player : step.player === 'p1' ? 'p2' : 'p1') : null;
     const filter = settings.draftFilter && location.pathname.startsWith('/draft');
     const cards = [];
@@ -884,15 +885,29 @@
     if (cards.length) renderSynergyPanel(cards);
   }
 
+  // Other feature scripts (e.g. weapons.js) hook into the same update pass instead of observing the page.
+  function runHooks() {
+    for (const fn of globalThis.BADA_HOOKS ?? []) {
+      try {
+        fn();
+      } catch (e) {
+        console.warn('[Better ADA] hook:', e);
+      }
+    }
+  }
+
   function schedule() {
     if (scheduled) return;
     scheduled = true;
-    setTimeout(apply, 60);
+    setTimeout(() => {
+      apply();
+      runHooks();
+    }, 60);
   }
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset';
+    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-turn';
     const relevant = mutations.some((m) => {
       const t = m.target;
       if (!(t instanceof Element)) return !t.parentElement?.closest(OURS);
