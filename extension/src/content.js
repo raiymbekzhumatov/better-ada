@@ -655,6 +655,7 @@
     // Draft: show only the characters that can be played on this turn: your pick -> your own,
     // your ban -> the opponent's (and the same for the opponent's turns); sort by that player's cost.
     const step = draftStep();
+    globalThis.BADA_DRAFT_STEP = step; // shared with turn-alert.js
     const target = step ? (step.action === 'Pick' ? step.player : step.player === 'p1' ? 'p2' : 'p1') : null;
     const filter = settings.draftFilter && location.pathname.startsWith('/draft');
     const cards = [];
@@ -975,7 +976,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-unsaved, .bada-rf-root, .bada-score';
+    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-unsaved, .bada-rf-root, .bada-score, .bada-turn';
     const relevant = mutations.some((m) => {
       const t = m.target;
       // Text changes (characterData) only matter inside ADA's selects (a card's level, the sheet

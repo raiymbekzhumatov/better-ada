@@ -98,7 +98,10 @@
     if (!packet) return;
     const [event, payload] = packet;
 
-    if (event === 'update-role' && typeof payload === 'string') state.role = payload;
+    if (event === 'update-role' && typeof payload === 'string') {
+      state.role = payload;
+      if (document.documentElement) document.documentElement.dataset.badaRole = payload;
+    }
     // "show-balancing-bans" / "show-joker-bans": (room, selected, side) — side undefined = closed.
     if (event === 'show-balancing-bans' || event === 'show-joker-bans') {
       const side = packet[3];
@@ -129,6 +132,8 @@
         if (Array.isArray(payload[`bansPlayer${n}`])) state.draft.bans[n] = payload[`bansPlayer${n}`];
       }
       publishDraft();
+
+      if (document.documentElement) document.documentElement.dataset.badaSolo = state.solo ? '1' : '0';
     }
 
     const hasJoker = 'jokerBansPlayer1' in payload || 'jokerBansPlayer2' in payload;

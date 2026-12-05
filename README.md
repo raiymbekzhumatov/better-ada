@@ -106,6 +106,12 @@ the letter there — no click needed, handy with the draft timer. Escape clears 
 the draft and the waiting room, Enter in the search picks the character when exactly one selectable card is left
 (selection only — "Verrouiller"/"Bannir" is still yours to press).
 
+## "Your turn" alert (draft, multiplayer)
+
+When it's your turn, a pulsing banner in your player colour sits on top of the grid ("Твой ход: бан" / "пик"), and
+while the tab is in the background its title blinks "▶ Твой ход". The turn is read from ADA's pulsing slot, your
+role from the server's `update-role` (ws-fix.js). No alert in solo rooms.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
