@@ -134,6 +134,45 @@
     for (const c of cards) if (c.cost !== undefined) c.cost += c.synergy;
   }
 
+  // Box score as ADA's server computes it (/box/score): base cost of every character in the box (not
+  // marked unavailable) + each active synergy once (valueA + valueB). Card costs include synergies for
+  // both partners, so summing cards would count them twice.
+  function boxScore(cards) {
+    if (!activeSheet) return null;
+    let base = 0;
+    for (const c of cards) if (c.owned && !c.unavailable && c.cost !== undefined) base += c.cost - c.synergy;
+    const byName = new Map(cards.map((c) => [c.name, c]));
+    const active = (c, side) => c?.owned && !c.unavailable && c.constellation >= (side.constellationThreshold ?? 0);
+    let syn = 0;
+    for (const s of activeSheet.synergies) {
+      if (active(byName.get(s.characterA.name), s.characterA) && active(byName.get(s.characterB.name), s.characterB))
+        syn += (s.characterA.value ?? 0) + (s.characterB.value ?? 0);
+    }
+    return { base, syn, total: base + syn };
+  }
+
+  // Live box score next to ADA's sheet dropdown in "Ma box" (ADA only shows a score with a sheet selected).
+  function updateBoxScore(cards) {
+    let chip = document.querySelector('.bada-score');
+    const editing = cards.length > 0 && cards[0].item.querySelector('.MuiToggleButton-root')?.disabled === false;
+    const score = editing ? boxScore(cards) : null;
+    const select = [...document.querySelectorAll('.MuiSelect-select')].find((e) => !e.closest('.bada-grid'));
+    const anchor = select?.closest('.MuiInputBase-root');
+    if (!score || !anchor) {
+      chip?.remove();
+      return;
+    }
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.className = 'bada-score';
+    }
+    const text = `Счёт бокса: ${score.total}`;
+    if (chip.textContent !== text) chip.textContent = text;
+    const title = `${activeSheet?.name ?? 'таблица'}: кост ${score.base} + синергии ${score.syn}`;
+    if (chip.title !== title) chip.title = title;
+    if (chip.previousElementSibling !== anchor) anchor.after(chip);
+  }
+
   function setClass(el, cls, on) {
     if (el && el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
   }
@@ -881,6 +920,7 @@
       for (const c of cards) if (c.item.style.order) c.item.style.order = '';
     }
 
+    updateBoxScore(cards);
     if (cards.length) renderSynergyPanel(cards);
   }
 
@@ -892,7 +932,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset';
+    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-score';
     const relevant = mutations.some((m) => {
       const t = m.target;
       if (!(t instanceof Element)) return !t.parentElement?.closest(OURS);

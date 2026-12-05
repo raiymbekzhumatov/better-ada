@@ -494,6 +494,20 @@
   font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
 
+/* Live box score next to ADA's sheet dropdown ("Ma box"). */
+.bada-score {
+  align-self: center;
+  margin-left: 12px;
+  padding: 3px 12px;
+  border: 1px solid color-mix(in srgb, #efb16e 60%, transparent);
+  border-radius: 999px;
+  background: rgba(12, 15, 20, 0.85);
+  color: #efb16e;
+  font: 600 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* ---------- Custom background ---------- */
 html.bada-has-bg .bada-bg-target {
   background-image: linear-gradient(#000b, #000b), var(--bada-bg) !important;

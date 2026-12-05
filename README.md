@@ -59,6 +59,12 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - Screen = server: after every `balanced-ban` the room is re-read (`get-room`), so ADA's screen ends up exactly as
   the server has it; empty ban sections ADA leaves with only their title are hidden.
 
+## Live box score ("Ma box")
+
+ADA only shows "Score de box" with a sheet selected. In "Ma box" (where you edit) a chip next to the sheet dropdown
+shows the live score with the active sheet: base cost of every character in the box + each active synergy once,
+the same model as ADA's `/box/score` (checked live earlier: 974 + 85 = 1059 = server). Hover: base vs synergies.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
