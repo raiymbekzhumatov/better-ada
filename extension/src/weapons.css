@@ -1,0 +1,235 @@
+/* Better ADA — weapon points panel on the end-of-draft screen. */
+.bada-wp-root {
+  --wp-w: min(620px, calc(100vw - 48px));
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1300;
+  pointer-events: none;
+  color: #f2f0eb;
+  font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.bada-wp-tab {
+  position: absolute;
+  top: 40%;
+  right: 0;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  padding: 14px 7px;
+  border: 1px solid #383d46;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: #191d23;
+  color: #efb16e;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: right 0.2s ease;
+}
+.bada-wp-tab:hover {
+  background: #232831;
+}
+.bada-wp-open .bada-wp-tab {
+  right: var(--wp-w);
+}
+.bada-wp-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--wp-w);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 14px 14px 0;
+  border-left: 1px solid #383d46;
+  background: #13161b;
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.45);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  pointer-events: auto;
+}
+.bada-wp-open .bada-wp-panel {
+  transform: none;
+}
+.bada-wp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bada-wp-title {
+  color: #efb16e;
+  font-size: 17px;
+  font-weight: 700;
+}
+.bada-wp-close {
+  border: 0;
+  background: none;
+  color: #9aa0a8;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.bada-wp-close:hover {
+  color: #f2f0eb;
+}
+.bada-wp-limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 10px;
+  color: #c9ccd1;
+}
+.bada-wp-limit-input {
+  width: 72px;
+  padding: 4px 6px;
+  border: 1px solid #383d46;
+  border-radius: 6px;
+  background: #0c0f14;
+  color: #f2f0eb;
+  font: inherit;
+}
+.bada-wp-inf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.bada-wp-inf input {
+  accent-color: #efb16e;
+}
+.bada-wp-warn {
+  color: #ff8181;
+  font-size: 12px;
+}
+.bada-wp-body {
+  flex: 1;
+  overflow: auto;
+  padding-bottom: 10px;
+}
+.bada-wp-player {
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid #2a2f37;
+  border-radius: 12px;
+  background: #191d23;
+}
+.bada-wp-p1 {
+  border-left: 3px solid #0c6b9f;
+}
+.bada-wp-p2 {
+  border-left: 3px solid #a7351b;
+}
+.bada-wp-phead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.bada-wp-pname {
+  font-size: 15px;
+  font-weight: 700;
+}
+.bada-wp-p1 .bada-wp-pname {
+  color: #5fb4e6;
+}
+.bada-wp-p2 .bada-wp-pname {
+  color: #ec8a6f;
+}
+.bada-wp-total {
+  margin-left: auto;
+  padding: 1px 10px;
+  border: 1px solid #383d46;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bada-wp-total.bada-wp-ok {
+  border-color: #3f7a4a;
+  color: #7fd18b;
+}
+.bada-wp-total.bada-wp-over {
+  border-color: #ff8181;
+  color: #ff8181;
+}
+.bada-wp-team {
+  margin: 8px 0 4px;
+  color: #9aa0a8;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.bada-wp-row {
+  display: grid;
+  grid-template-columns: 34px 120px minmax(0, 1fr) 58px 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.bada-wp-face {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #232831;
+  object-fit: cover;
+}
+.bada-wp-who {
+  min-width: 0;
+}
+.bada-wp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.bada-wp-type {
+  color: #9aa0a8;
+  font-size: 11px;
+}
+.bada-wp-weapon,
+.bada-wp-ref {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #383d46;
+  border-radius: 6px;
+  background: #0c0f14;
+  color: #f2f0eb;
+  font: inherit;
+}
+.bada-wp-weapon optgroup {
+  color: #efb16e;
+}
+.bada-wp-weapon option {
+  color: #f2f0eb;
+}
+.bada-wp-pts {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #efb16e;
+}
+.bada-wp-foot {
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 14px;
+  border-top: 1px solid #2a2f37;
+}
+.bada-wp-copy,
+.bada-wp-reset {
+  padding: 7px 14px;
+  border: 1px solid #efb16e;
+  border-radius: 999px;
+  background: color-mix(in srgb, #efb16e 16%, transparent);
+  color: #efb16e;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.bada-wp-reset {
+  border-color: #383d46;
+  background: none;
+  color: #c9ccd1;
+}

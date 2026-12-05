@@ -23,10 +23,13 @@
       ],
       "js": [
         "src/settings.js",
-        "src/content.js"
+        "src/content.js",
+        "src/weapons-data.js",
+        "src/weapons.js"
       ],
       "css": [
-        "src/content.css"
+        "src/content.css",
+        "src/weapons.css"
       ],
       "run_at": "document_idle"
     },
