@@ -14,7 +14,8 @@
   ],
   "host_permissions": [
     "https://ada.aspig.gg/*",
-    "https://api.aspig.gg/*"
+    "https://api.aspig.gg/*",
+    "https://gitv.xyz/*"
   ],
   "content_scripts": [
     {
@@ -32,7 +33,9 @@
         "src/referee.js",
         "src/quick-search.js",
         "src/turn-alert.js",
-        "src/invite.js"
+        "src/invite.js",
+        "src/elo-match.js",
+        "src/elo.js"
       ],
       "css": [
         "src/content.css",
@@ -75,5 +78,11 @@
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "scripts": [
+      "src/background.js"
+    ]
   }
 }

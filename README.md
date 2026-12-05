@@ -127,6 +127,17 @@ still open in ADA's own rooms list, fills the name and the "Privé" box and pres
 take a player seat as usual. A closed room gets a short note and nothing is created. Without the extension the
 link just opens ADA; the button's tooltip shows the room name to type instead.
 
+## gitv.xyz Elo (waiting room, draft)
+
+Many of ADA's strongest players also play the tournaments tracked on [gitv.xyz](https://gitv.xyz). When a
+player's ADA pseudo matches a gitv.xyz player at **90 % or more** (`src/elo-match.js`: Levenshtein similarity
+after dropping case, accents, decorative Unicode and superscript tags; former gitv names count; ambiguous
+matches and players with 0 games are skipped), a small "◆ Эло 1964" pill appears under the player's box score
+in the waiting room and next to their pseudo in the draft; it links to the gitv.xyz profile, the tooltip shows
+rank, peak, games and match %. On the live data 37 of 639 ADA pseudos match, including gitv's top players.
+The list is downloaded by `src/background.js` (gitv.xyz has no CORS header) and cached 6 h. Off switch in the
+popup.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
@@ -181,6 +192,7 @@ The same zip is uploaded at https://addons.mozilla.org/developers/ (manifest dec
 node tests/ws-fix.test.js     # replays ADA socket messages against ws-fix.js (joker restore, rules, reset, draft)
 node tests/summary.test.js    # draft summary text
 node tests/referee.test.js    # ADA 5 scoring rules (retries, forfeits, totals)
+node tests/elo.test.js        # ADA pseudo → gitv.xyz player matching (≥ 90 %)
 ```
 
 ## Build
@@ -205,6 +217,9 @@ extension/
   src/quick-search.js  type anywhere to search
   src/turn-alert.js    "your turn" banner / tab title
   src/invite.js        invite link for online rooms + auto-join
+  src/elo-match.js     ADA pseudo → gitv.xyz player matching (pure)
+  src/elo.js           Elo pills (waiting room, draft)
+  src/background.js    gitv.xyz list download + cache
   src/*.css            styles
   src/settings.js      shared defaults
   popup/               settings UI

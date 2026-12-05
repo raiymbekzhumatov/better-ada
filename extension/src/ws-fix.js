@@ -40,6 +40,7 @@
     joker: { 1: [], 2: [] }, // last confirmed joker bans per player
     params: null, // ADA's /draft-params answer: { balancingBans, jokerBans, … }
     rarity: new Map(), // character name -> rarity (from ADA's /genshin/characters)
+    selCount: 0, // length of ADA's current selection in the open ban picker
     sel: null, // ban picker open in the waiting room: { kind: 'balancing' | 'joker', side: 'Player N' }
     bans: { 1: { b: [], j: [] }, 2: { b: [], j: [] } }, // bans on the server, per player (b = balancing, j = joker)
     ws: null, // ADA's socket
@@ -77,6 +78,8 @@
     if ((root.dataset.badaSel ?? '') !== sel) root.dataset.badaSel = sel;
     const maxText = max === null ? '' : String(max);
     if ((root.dataset.badaMax ?? '') !== maxText) root.dataset.badaMax = maxText;
+    const countText = state.sel ? String(state.selCount) : '';
+    if ((root.dataset.badaSelCount ?? '') !== countText) root.dataset.badaSelCount = countText;
     // Sides whose pre-bans this user may reset and that have some: data-bada-reset="1,2".
     const reset = resettableSides().join(',');
     if ((root.dataset.badaReset ?? '') !== reset) root.dataset.badaReset = reset;
@@ -119,6 +122,9 @@
     if (event === 'show-balancing-bans' || event === 'show-joker-bans') {
       const side = packet[3];
       state.sel = typeof side === 'string' ? { kind: event === 'show-joker-bans' ? 'joker' : 'balancing', side } : null;
+      if (state.sel && !state.rarity.size) loadRarity();
+      // ADA's selection includes the bans already confirmed (they're no longer shown in the grid).
+      state.selCount = Array.isArray(packet[2]) ? packet[2].length : 0;
       publish();
     }
     if (event === 'balanced-ban' || event === 'joker-ban') {
@@ -304,6 +310,19 @@
     return null;
   }
 
+  // A selection that goes through: remember its size for the counter (data-bada-sel-count).
+  function noteSent(data) {
+    try {
+      const p = parse(data);
+      if (p && /^send-selected-(balanced|joker)-ban$/.test(p[0]) && Array.isArray(p[1])) {
+        state.selCount = p[1].length;
+        publish();
+      }
+    } catch {
+      /* counter only */
+    }
+  }
+
   let toastTimer = 0;
   function toast(text, ok = false) {
     // A hint must never break the caller.
@@ -342,6 +361,22 @@
     }
   }
 
+
+  // Rarities normally come from ADA's own /genshin/characters call (XHR hook below). If that was
+  // missed (ADA switching to fetch, a cached answer…), load them ourselves when a ban picker opens,
+  // well before anyone can pick: without them the 5★-only rules can't be checked.
+  let rarityLoading = false;
+  function loadRarity() {
+    if (rarityLoading || typeof fetch !== 'function') return;
+    rarityLoading = true;
+    fetch('https://api.aspig.gg/genshin/characters', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((list) => {
+        if (Array.isArray(list)) for (const c of list) state.rarity.set(c.name, c.rarity);
+      })
+      .catch(() => {})
+      .finally(() => (rarityLoading = false));
+  }
 
   // ---------- network hooks ----------
   // XHR: socket.io's long-polling (before the WebSocket upgrade) and ADA's own API calls whose answers
@@ -410,6 +445,7 @@
           }
           return; // not sent: ADA never sees the selection
         }
+        noteSent(data);
       }
       return super.send(data);
     }

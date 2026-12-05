@@ -906,3 +906,38 @@ html.bada-has-bg .bada-bg-target {
   pointer-events: none;
   transition: opacity 0.2s;
 }
+
+/* gitv.xyz Elo pill under / next to a player's pseudo (elo.js). */
+.bada-elo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: center;
+  width: max-content;
+  margin: 3px auto 0;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--bada-gold) 45%, transparent);
+  border-radius: 999px;
+  background: rgba(12, 15, 20, 0.6);
+  color: var(--bada-gold);
+  font: 600 11px/16px var(--bada-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bada-elo::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--bada-mark);
+  transform: rotate(45deg);
+}
+.bada-elo:hover {
+  border-color: var(--bada-gold);
+  background: rgba(12, 15, 20, 0.85);
+}
+.bada-elo.bada-elo-inactive {
+  opacity: 0.6;
+}

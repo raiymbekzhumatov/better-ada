@@ -49,7 +49,7 @@ Better ADA is an unofficial extension for **ada.aspig.gg**, the PVP draft site o
 • Your own widescreen background
 • Everything can be switched off in the popup
 
-Better ADA only talks to ada.aspig.gg / api.aspig.gg with your existing login. It collects no data.
+Better ADA talks to ada.aspig.gg / api.aspig.gg with your existing login and, for the optional Elo badges, downloads gitv.xyz's public player list. It collects no data.
 Not affiliated with ada.aspig.gg.
 
 ## Description (Russian — optional extra listing)
@@ -79,7 +79,7 @@ Better ADA — неофициальное расширение для **ada.aspi
 • Свой широкоформатный фон
 • Всё отключается в окне расширения
 
-Расширение обращается только к ada.aspig.gg / api.aspig.gg с твоим входом на ada и не собирает данные.
+Расширение обращается к ada.aspig.gg / api.aspig.gg с твоим входом на ada, а для значков Эло скачивает публичный список игроков gitv.xyz. Данные не собирает.
 Не связано с ada.aspig.gg.
 
 ---
@@ -96,6 +96,8 @@ Better ADA — неофициальное расширение для **ada.aspi
 | `storage` | Saves the user's extension settings (card size, toggles) and their optional custom background image locally. |
 | Host `https://ada.aspig.gg/*` | The extension only works on the ADA draft site: it restyles its pages (cards, sorting, costs) and runs a page-context script that reads the site's socket.io messages in the waiting room to fix a joker-ban bug and enforce the ban rules. |
 | Host `https://api.aspig.gg/*` | Reads ADA's own data (character list, balancing sheet costs and synergies, sheet list) with the user's existing ADA session, to compute and display costs. |
+| Host `https://gitv.xyz/*` | Downloads gitv.xyz's public player list (one GET, no cookies, cached 6 h) from the background script, to show an Elo badge next to ADA players whose pseudo matches. gitv.xyz sends no CORS header, so this can't be done from the content script. Can be switched off in the popup. |
+| Background service worker (`src/background.js`) | Only performs the gitv.xyz download above and answers the content script with the cached list. |
 | Content script in `world: "MAIN"` (`src/ws-fix.js`) | Needed to read the site's own WebSocket (socket.io) messages, which isolated content scripts can't see. It only sends the site's own messages ("send-joker-ban", "send-balanced-ban", "get-room") for the user's own side, on the user's actions. |
 
 **Remote code**: No, I am not using remote code. (All JavaScript is in the package.)

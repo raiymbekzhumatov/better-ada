@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 async function init() {
   const s = { ...BADA_DEFAULTS, ...(await api.storage.sync.get(BADA_DEFAULTS)) };
 
-  for (const k of ['sort', 'colors', 'costLabel', 'portraits', 'draftFilter', 'rules']) {
+  for (const k of ['sort', 'colors', 'costLabel', 'portraits', 'draftFilter', 'rules', 'elo']) {
     $(k).checked = s[k];
     $(k).addEventListener('change', () => api.storage.sync.set({ [k]: $(k).checked }));
   }

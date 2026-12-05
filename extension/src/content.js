@@ -559,7 +559,10 @@
     const maxText = root.dataset.badaMax ?? '';
     const active = settings.rules && location.pathname.startsWith('/waitingRoom') && kind && side && maxText !== '';
     const max = active ? Number(maxText) : Infinity;
-    const count = cards.filter((c) => c.selected).length;
+    // ADA's selection also holds the bans confirmed earlier, which it no longer shows in the grid:
+    // ws-fix.js counts the real selection (data-bada-sel-count).
+    const known = Number(root.dataset.badaSelCount || 0);
+    const count = Math.max(cards.filter((c) => c.selected).length, Number.isFinite(known) ? known : 0);
     for (const c of cards) setClass(c.btn, 'bada-locked', active && !c.selected && count >= max);
 
     let chip = grid?.querySelector(':scope > .bada-limit');
@@ -1006,7 +1009,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '#bada-toast, .bada-syn-root, .bada-nav, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-endbtn, .bada-rf-root, .bada-score, .bada-turn';
+    const OURS = '#bada-toast, .bada-elo, .bada-syn-root, .bada-nav, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-endbtn, .bada-rf-root, .bada-score, .bada-turn';
     const relevant = mutations.some((m) => {
       const t = m.target;
       // Text changes (characterData) only matter inside ADA's selects (a card's level, the sheet
@@ -1025,7 +1028,7 @@
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['class', 'style', 'src', 'data-bada-sel', 'data-bada-max', 'data-bada-reset'],
+    attributeFilter: ['class', 'style', 'src', 'data-bada-sel', 'data-bada-max', 'data-bada-sel-count', 'data-bada-reset'],
   });
 
   ext.storage.onChanged.addListener((changes, area) => {

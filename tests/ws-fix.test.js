@@ -153,4 +153,18 @@ const c = (name) => ({ name });
   assert.ok(t.ws, 'socket still patched');
   console.log('ok 7 invite hash captured');
 }
+// 8) the ban counter knows ADA's real selection (confirmed bans are part of it but not shown)
+{
+  const t = setup();
+  t.recv('update-room', { params: { solo: true } });
+  const six = ['A', 'B', 'C', 'D', 'E', 'F'].map(c);
+  t.recv('show-balancing-bans', {}, six, 'Player 1');
+  assert.strictEqual(t.dataset.badaSel, 'balancing|Player 1');
+  assert.strictEqual(t.dataset.badaSelCount, '6');
+  t.ws.send('42' + JSON.stringify(['send-selected-balanced-ban', six.slice(0, 4), 'Player 1']));
+  assert.strictEqual(t.dataset.badaSelCount, '4');
+  t.recv('show-balancing-bans', {});
+  assert.strictEqual(t.dataset.badaSelCount, '', 'picker closed');
+  console.log('ok 8 selection count published');
+}
 console.log('all ws-fix tests passed');
