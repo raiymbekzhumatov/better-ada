@@ -848,6 +848,9 @@
       });
     }
     addSynergies(cards);
+    // Shared with box-guard.js (unsaved changes): the box as shown, and whether it's editable ("Ma box").
+    globalThis.BADA_BOX = cards.map((c) => ({ name: c.name, owned: c.owned, constellation: c.constellation, level: c.level }));
+    globalThis.BADA_BOX_EDITING = cards.length > 0 && cards[0].item.querySelector('.MuiToggleButton-root')?.disabled === false;
 
     for (const c of cards) {
       setClass(c.item.parentElement, 'bada-grid', true);
@@ -884,15 +887,29 @@
     if (cards.length) renderSynergyPanel(cards);
   }
 
+  // Other feature scripts (e.g. weapons.js) hook into the same update pass instead of observing the page.
+  function runHooks() {
+    for (const fn of globalThis.BADA_HOOKS ?? []) {
+      try {
+        fn();
+      } catch (e) {
+        console.warn('[Better ADA] hook:', e);
+      }
+    }
+  }
+
   function schedule() {
     if (scheduled) return;
     scheduled = true;
-    setTimeout(apply, 60);
+    setTimeout(() => {
+      apply();
+      runHooks();
+    }, 60);
   }
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset';
+    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-unsaved';
     const relevant = mutations.some((m) => {
       const t = m.target;
       if (!(t instanceof Element)) return !t.parentElement?.closest(OURS);

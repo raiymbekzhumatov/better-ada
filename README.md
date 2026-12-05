@@ -59,6 +59,13 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - Screen = server: after every `balanced-ban` the room is re-read (`get-room`), so ADA's screen ends up exactly as
   the server has it; empty ban sections ADA leaves with only their title are hidden.
 
+## Unsaved box guard ("Ma box")
+
+ADA lets you change your box and leave without saving (the changes are silently lost; it only says "(Modifié)"
+when a sheet is selected). The box on screen is compared with the saved one (ADA's `GET /player`): with unsaved
+changes, "Sauvegarder" glows with "Не сохранено: N изм." above it, closing/reloading the tab asks first, and so do
+ADA's menu links. A missing level counts as 90 (ADA's own comparison flags 90 vs "no level" as a change).
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark

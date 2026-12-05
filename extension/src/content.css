@@ -494,6 +494,31 @@
   font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
 
+/* Unsaved box: glowing "Sauvegarder" + a note above it. */
+@keyframes bada-dirty-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, #efb16e 0%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, #efb16e 45%, transparent); }
+}
+button.bada-dirty {
+  animation: bada-dirty-glow 1.6s ease-in-out infinite;
+  outline: 2px solid #efb16e !important;
+  outline-offset: 2px;
+}
+.bada-unsaved {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  z-index: 1200;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border: 1px solid #efb16e;
+  border-radius: 999px;
+  background: rgba(12, 15, 20, 0.92);
+  color: #efb16e;
+  font: 600 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  pointer-events: none;
+}
+
 /* ---------- Custom background ---------- */
 html.bada-has-bg .bada-bg-target {
   background-image: linear-gradient(#000b, #000b), var(--bada-bg) !important;
