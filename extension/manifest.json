@@ -27,11 +27,14 @@
         "src/weapons-data.js",
         "src/weapons.js",
         "src/summary.js",
-        "src/box-guard.js"
+        "src/box-guard.js",
+        "src/referee-calc.js",
+        "src/referee.js"
       ],
       "css": [
         "src/content.css",
-        "src/weapons.css"
+        "src/weapons.css",
+        "src/referee.css"
       ],
       "run_at": "document_idle"
     },
