@@ -1,0 +1,213 @@
+/* Better ADA — referee sheet panel on the end-of-draft screen. */
+.bada-rf-root {
+  --rf-w: min(640px, calc(100vw - 48px));
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1301;
+  pointer-events: none;
+  color: #f2f0eb;
+  font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.bada-rf-tab {
+  position: absolute;
+  top: 62%;
+  right: 0;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  padding: 14px 7px;
+  border: 1px solid #383d46;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: #191d23;
+  color: #efb16e;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: right 0.2s ease;
+}
+.bada-rf-tab:hover {
+  background: #232831;
+}
+.bada-rf-open .bada-rf-tab {
+  right: var(--rf-w);
+}
+.bada-rf-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--rf-w);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 14px 14px 0;
+  border-left: 1px solid #383d46;
+  background: #13161b;
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.45);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  pointer-events: auto;
+}
+.bada-rf-open .bada-rf-panel {
+  transform: none;
+}
+.bada-rf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bada-rf-title {
+  color: #efb16e;
+  font-size: 17px;
+  font-weight: 700;
+}
+.bada-rf-close {
+  border: 0;
+  background: none;
+  color: #9aa0a8;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.bada-rf-sub {
+  margin: 4px 0 10px;
+  color: #9aa0a8;
+  font-size: 12px;
+}
+.bada-rf-body {
+  flex: 1;
+  overflow: auto;
+  padding-bottom: 10px;
+}
+.bada-rf-leg,
+.bada-rf-result {
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid #2a2f37;
+  border-radius: 12px;
+  background: #191d23;
+}
+.bada-rf-result {
+  border-color: color-mix(in srgb, #efb16e 40%, #2a2f37);
+}
+.bada-rf-legtitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+.bada-rf-order {
+  margin: 2px 0 8px;
+  color: #9aa0a8;
+  font-size: 12px;
+}
+.bada-rf-table {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+}
+.bada-rf-th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #c9ccd1;
+  font-weight: 700;
+}
+.bada-rf-room {
+  color: #9aa0a8;
+  font-weight: 600;
+}
+.bada-rf-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.bada-rf-time,
+.bada-rf-n {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #383d46;
+  border-radius: 6px;
+  background: #0c0f14;
+  color: #f2f0eb;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.bada-rf-time {
+  width: 88px;
+}
+.bada-rf-time:disabled,
+.bada-rf-n:disabled {
+  opacity: 0.4;
+}
+.bada-rf-time.bada-rf-bad {
+  border-color: #ff8181;
+}
+.bada-rf-n {
+  width: 44px;
+}
+.bada-rf-failed {
+  width: 74px;
+}
+.bada-rf-ff {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #9aa0a8;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bada-rf-ff input {
+  accent-color: #ff8181;
+}
+.bada-rf-pen {
+  color: #efb16e;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.bada-rf-total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bada-rf-total.bada-rf-incomplete {
+  color: #9aa0a8;
+}
+.bada-rf-diff {
+  margin-top: 8px;
+  color: #c9ccd1;
+  font-variant-numeric: tabular-nums;
+}
+.bada-rf-winner {
+  margin-top: 6px;
+  color: #9aa0a8;
+  font-weight: 700;
+}
+.bada-rf-winner.bada-rf-done {
+  color: #7fd18b;
+}
+.bada-rf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 14px;
+  border-top: 1px solid #2a2f37;
+}
+.bada-rf-copy,
+.bada-rf-reset {
+  padding: 7px 14px;
+  border: 1px solid #efb16e;
+  border-radius: 999px;
+  background: color-mix(in srgb, #efb16e 16%, transparent);
+  color: #efb16e;
+  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.bada-rf-reset {
+  border-color: #383d46;
+  background: none;
+  color: #c9ccd1;
+}

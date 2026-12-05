@@ -59,6 +59,16 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - Screen = server: after every `balanced-ban` the room is re-read (`get-room`), so ADA's screen ends up exactly as
   the server has it; empty ban sections ADA leaves with only their title are hidden.
 
+## Referee sheet (end of draft)
+
+A **"Судья"** tab on the end-of-draft screen replaces the ADA 5 referee spreadsheet: for both legs and both
+players, the time of each chamber (12-1, 12-2, 12-3; "10:00" = not cleared), retries and the time of failed attempts
+from the 4th one. Totals follow the rules (1st–2nd retry free, 3rd +10 s, from the 4th the failed attempt's time is
+added; a chamber not cleared = 10 min), with the per-leg difference, the match total over both legs and the winner,
+the order of play for each leg (P1/P2 swap in leg 2), and a text summary for Discord. Saved per match (the two
+pseudos), so leg 2 continues the same sheet. Scoring is in `referee-calc.js` (tested in `tests/referee.test.js`
+against the rules' own examples).
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
@@ -92,6 +102,12 @@ On first use, allow the extension to access the sites if Firefox asks.
 Listing texts, permission justifications and reviewer notes: `store/STORE.md`; privacy policy: `PRIVACY.md`;
 images (1280×800 screenshots, promo tiles, icons) rendered from `store/src/*.html` by `./store/build-images.sh`
 into `store/images/` (and `extension/icons/`).
+
+## Tests
+
+```bash
+node tests/referee.test.js    # ADA 5 scoring rules
+```
 
 ## Build
 

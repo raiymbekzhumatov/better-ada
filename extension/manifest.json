@@ -23,10 +23,13 @@
       ],
       "js": [
         "src/settings.js",
-        "src/content.js"
+        "src/content.js",
+        "src/referee-calc.js",
+        "src/referee.js"
       ],
       "css": [
-        "src/content.css"
+        "src/content.css",
+        "src/referee.css"
       ],
       "run_at": "document_idle"
     },
