@@ -93,6 +93,12 @@ the order of play for each leg (P1/P2 swap in leg 2), and a text summary for Dis
 pseudos), so leg 2 continues the same sheet. Scoring is in `referee-calc.js` (tested in `tests/referee.test.js`
 against the rules' own examples).
 
+## Live box score ("Ma box")
+
+ADA only shows "Score de box" with a sheet selected. In "Ma box" (where you edit) a chip next to the sheet dropdown
+shows the live score with the active sheet: base cost of every character in the box + each active synergy once,
+the same model as ADA's `/box/score` (checked live earlier: 974 + 85 = 1059 = server). Hover: base vs synergies.
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
