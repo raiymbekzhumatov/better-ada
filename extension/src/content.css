@@ -1,12 +1,27 @@
 /* Better ADA styles — box cards restyled after abyss.darte.gg's character card. */
 :root {
   --bada-card: 80px; /* set by content.js from the popup's width slider */
-  --bada-surface: #191d23;
+  /* One palette for everything Better ADA adds: dark panels, gold accent, ADA's player colours. */
   --bada-canvas: #0c0f14;
+  --bada-panel: #13161b;
+  --bada-surface: #191d23;
+  --bada-raised: #232831;
+  --bada-line: #2a2f37;
   --bada-border: #383d46;
   --bada-text: #f2f0eb;
+  --bada-soft: #c9ccd1;
+  --bada-muted: #9aa0a8;
+  --bada-faint: #6b717a;
   --bada-gold: #efb16e;
   --bada-danger: #ff8181;
+  --bada-ok: #7fd18b;
+  --bada-p1: #5fb4e6;
+  --bada-p2: #ec8a6f;
+  /* System font on purpose: ADA uses GenshinImpact, so what we add reads as a quiet add-on. */
+  --bada-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bada-panel-w: min(640px, calc(100vw - 48px));
+  /* The extension's mark (the icon's diamond), drawn with CSS. */
+  --bada-mark: linear-gradient(135deg, #f6c98f, #d98f43);
 }
 
 /* Grid: fixed-width columns like abyss.darte.gg, on a calm dark panel instead of ADA's
@@ -40,7 +55,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 .bada-card.bada-r5 {
-  --rc: #efb16e;
+  --rc: var(--bada-gold);
 }
 .bada-card.bada-r4 {
   --rc: #ac87e8;
@@ -104,7 +119,7 @@
   width: var(--bada-card);
   margin-top: 6px;
   color: var(--bada-text);
-  font: 500 13px/18px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 500 13px/18px var(--bada-font);
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
@@ -198,7 +213,7 @@
   padding: 0 !important;
   color: var(--bada-text) !important;
   -webkit-text-fill-color: var(--bada-text) !important;
-  font: 500 13px/18px system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font: 500 13px/18px var(--bada-font) !important;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -231,7 +246,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease !important;
 }
 .bada-pcard.bada-r5 {
-  --rc: #efb16e;
+  --rc: var(--bada-gold);
 }
 .bada-pcard.bada-r4 {
   --rc: #ac87e8;
@@ -276,10 +291,10 @@
   text-align: center;
 }
 .bada-pmeta .bada-pv1 {
-  color: #5fb4e6;
+  color: var(--bada-p1);
 }
 .bada-pmeta .bada-pv2 {
-  color: #ec8a6f;
+  color: var(--bada-p2);
 }
 .bada-pmeta .bada-hidden {
   visibility: hidden;
@@ -340,7 +355,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--bada-canvas) 92%, transparent);
   color: var(--bada-text);
-  font: 600 13px/24px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 600 13px/24px var(--bada-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -365,7 +380,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--bada-canvas) 85%, transparent);
   color: var(--bada-danger);
-  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 600 13px/1 var(--bada-font);
   cursor: pointer;
 }
 .bada-reset:hover:not(:disabled) {
@@ -415,7 +430,7 @@
 }
 .bada-dcard.bada-r5,
 .bada-bslot.bada-r5 {
-  --rc: #efb16e;
+  --rc: var(--bada-gold);
 }
 .bada-dcard.bada-r4,
 .bada-bslot.bada-r4 {
@@ -460,7 +475,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--bada-canvas) 90%, transparent);
   color: var(--bada-text);
-  font: 500 12px/18px system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 500 12px/18px var(--bada-font);
   font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
@@ -469,10 +484,10 @@
   display: none;
 }
 .bada-p1 .bada-dcons {
-  color: #5fb4e6;
+  color: var(--bada-p1);
 }
 .bada-p2 .bada-dcons {
-  color: #ec8a6f;
+  color: var(--bada-p2);
 }
 
 /* ---------- Draft: ban slots ---------- */
@@ -491,48 +506,54 @@
 }
 .bada-bbadge,
 .bada-bbadge * {
-  font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  font: 600 10px/1 var(--bada-font) !important;
 }
 
 /* "Итог драфта" button on the end-of-draft screen, next to ADA's "Rejouer". */
-.bada-summary {
+.bada-summary,
+.bada-endbtn {
   align-self: center;
   margin-right: 8px;
   padding: 6px 14px;
-  border: 1px solid #efb16e;
+  border: 1px solid var(--bada-gold);
   border-radius: 999px;
-  background: color-mix(in srgb, #efb16e 16%, #0c0f14);
-  color: #efb16e;
-  font: 600 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: color-mix(in srgb, var(--bada-gold) 16%, var(--bada-canvas));
+  color: var(--bada-gold);
+  font: 600 13px/1 var(--bada-font);
   cursor: pointer;
   white-space: nowrap;
 }
-.bada-summary:hover {
-  background: color-mix(in srgb, #efb16e 28%, #0c0f14);
+.bada-summary:hover,
+.bada-endbtn:hover,
+.bada-endbtn.bada-on {
+  background: color-mix(in srgb, var(--bada-gold) 28%, var(--bada-canvas));
 }
 
 /* Unsaved box: glowing "Sauvegarder" + a note above it. */
 @keyframes bada-dirty-glow {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, #efb16e 0%, transparent); }
-  50% { box-shadow: 0 0 0 4px color-mix(in srgb, #efb16e 45%, transparent); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bada-gold) 0%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bada-gold) 45%, transparent); }
 }
 button.bada-dirty {
   animation: bada-dirty-glow 1.6s ease-in-out infinite;
-  outline: 2px solid #efb16e !important;
+  outline: 2px solid var(--bada-gold) !important;
   outline-offset: 2px;
 }
-.bada-unsaved {
-  position: fixed;
-  left: 50%;
-  bottom: 64px;
-  z-index: 1200;
-  transform: translateX(-50%);
-  padding: 4px 12px;
-  border: 1px solid #efb16e;
+button.bada-dirty::after {
+  content: attr(data-bada-unsaved);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 12px);
+  transform: translateY(-50%);
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--bada-gold) 60%, transparent);
   border-radius: 999px;
   background: rgba(12, 15, 20, 0.92);
-  color: #efb16e;
-  font: 600 12px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--bada-gold);
+  font: 600 12px/1.4 var(--bada-font);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -541,11 +562,11 @@ button.bada-dirty {
   align-self: center;
   margin-left: 12px;
   padding: 3px 12px;
-  border: 1px solid color-mix(in srgb, #efb16e 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bada-gold) 60%, transparent);
   border-radius: 999px;
   background: rgba(12, 15, 20, 0.85);
-  color: #efb16e;
-  font: 600 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--bada-gold);
+  font: 600 13px/1.5 var(--bada-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -556,21 +577,21 @@ button.bada-dirty {
   50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--turn) 35%, transparent); }
 }
 .bada-turn {
-  --turn: #5fb4e6;
+  --turn: var(--bada-p1);
   order: -2;
   grid-column: 1 / -1;
   justify-self: stretch;
   padding: 6px 12px;
   border: 1px solid var(--turn);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--turn) 16%, #0c0f14);
+  background: color-mix(in srgb, var(--turn) 16%, var(--bada-canvas));
   color: var(--turn);
-  font: 700 15px/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 700 15px/1.3 var(--bada-font);
   text-align: center;
   animation: bada-turn-pulse 1.6s ease-in-out infinite;
 }
 .bada-turn.bada-turn-p2 {
-  --turn: #ec8a6f;
+  --turn: var(--bada-p2);
 }
 .bada-turn.bada-turn-ban {
   letter-spacing: 0.02em;
@@ -594,8 +615,8 @@ html.bada-has-bg .bada-bg-target {
   bottom: 0;
   z-index: 1300;
   pointer-events: none;
-  font: 13px/1.35 system-ui, sans-serif;
-  color: #f2f0eb;
+  font: 13px/1.35 var(--bada-font);
+  color: var(--bada-text);
 }
 .bada-syn-tab {
   position: absolute;
@@ -604,19 +625,19 @@ html.bada-has-bg .bada-bg-target {
   transform: translateY(-50%);
   writing-mode: vertical-rl;
   padding: 14px 7px;
-  border: 1px solid #383d46;
+  border: 1px solid var(--bada-border);
   border-right: 0;
   border-radius: 10px 0 0 10px;
-  background: #191d23;
-  color: #efb16e;
-  font: 600 13px/1 system-ui, sans-serif;
+  background: var(--bada-surface);
+  color: var(--bada-gold);
+  font: 600 13px/1 var(--bada-font);
   letter-spacing: 0.04em;
   cursor: pointer;
   pointer-events: auto;
   transition: right 0.2s ease;
 }
 .bada-syn-tab:hover {
-  background: #232831;
+  background: var(--bada-raised);
 }
 .bada-syn-open .bada-syn-tab {
   right: var(--syn-w);
@@ -631,8 +652,8 @@ html.bada-has-bg .bada-bg-target {
   flex-direction: column;
   box-sizing: border-box;
   padding: 14px 14px 0;
-  border-left: 1px solid #383d46;
-  background: #13161b;
+  border-left: 1px solid var(--bada-border);
+  background: var(--bada-panel);
   box-shadow: -8px 0 24px rgb(0 0 0 / 0.45);
   transform: translateX(100%);
   transition: transform 0.2s ease;
@@ -647,24 +668,24 @@ html.bada-has-bg .bada-bg-target {
   justify-content: space-between;
 }
 .bada-syn-title {
-  color: #efb16e;
+  color: var(--bada-gold);
   font-size: 17px;
   font-weight: 700;
 }
 .bada-syn-close {
   border: 0;
   background: none;
-  color: #9aa0a8;
+  color: var(--bada-muted);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
 .bada-syn-close:hover {
-  color: #f2f0eb;
+  color: var(--bada-text);
 }
 .bada-syn-sub {
   margin: 4px 0 10px;
-  color: #9aa0a8;
+  color: var(--bada-muted);
   font-size: 12px;
 }
 .bada-syn-filters {
@@ -674,17 +695,17 @@ html.bada-has-bg .bada-bg-target {
 }
 .bada-syn-filter {
   padding: 4px 10px;
-  border: 1px solid #383d46;
+  border: 1px solid var(--bada-border);
   border-radius: 999px;
   background: none;
-  color: #c9ccd1;
+  color: var(--bada-soft);
   font: inherit;
   cursor: pointer;
 }
 .bada-syn-filter.bada-on {
-  border-color: #efb16e;
-  background: color-mix(in srgb, #efb16e 18%, transparent);
-  color: #efb16e;
+  border-color: var(--bada-gold);
+  background: color-mix(in srgb, var(--bada-gold) 18%, transparent);
+  color: var(--bada-gold);
 }
 .bada-syn-list {
   flex: 1;
@@ -698,14 +719,14 @@ html.bada-has-bg .bada-bg-target {
   align-items: center;
   margin-bottom: 6px;
   padding: 8px;
-  border: 1px solid #2a2f37;
+  border: 1px solid var(--bada-line);
   border-radius: 10px;
-  background: #191d23;
+  background: var(--bada-surface);
   opacity: 0.7;
 }
 .bada-syn-row.bada-active {
-  border-color: color-mix(in srgb, #efb16e 55%, #2a2f37);
-  background: linear-gradient(150deg, color-mix(in srgb, #efb16e 16%, #191d23), #191d23);
+  border-color: color-mix(in srgb, var(--bada-gold) 55%, var(--bada-line));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--bada-gold) 16%, var(--bada-surface)), var(--bada-surface));
   opacity: 1;
 }
 .bada-syn-pair {
@@ -715,7 +736,7 @@ html.bada-has-bg .bada-bg-target {
   min-width: 0;
 }
 .bada-syn-plus {
-  color: #6b717a;
+  color: var(--bada-faint);
 }
 .bada-syn-char {
   display: flex;
@@ -729,7 +750,7 @@ html.bada-has-bg .bada-bg-target {
   height: 34px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #232831;
+  background: var(--bada-raised);
 }
 .bada-syn-char.bada-missing img {
   filter: grayscale(1);
@@ -745,32 +766,111 @@ html.bada-has-bg .bada-bg-target {
   font-weight: 600;
 }
 .bada-syn-detail {
-  color: #9aa0a8;
+  color: var(--bada-muted);
   font-size: 11px;
 }
 .bada-syn-right {
   text-align: right;
 }
 .bada-syn-bonus {
-  color: #efb16e;
+  color: var(--bada-gold);
   font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .bada-syn-state {
-  color: #9aa0a8;
+  color: var(--bada-muted);
   font-size: 11px;
 }
 .bada-active .bada-syn-state {
-  color: #7fd18b;
+  color: var(--bada-ok);
 }
 .bada-syn-reason {
   grid-column: 1 / -1;
-  color: #e08a7e;
+  color: var(--bada-danger);
   font-size: 11px;
 }
 .bada-syn-empty {
   padding: 20px 0;
-  color: #9aa0a8;
+  color: var(--bada-muted);
   text-align: center;
+}
+
+/* ---------- Shared add-on chrome ---------- */
+/* Everything Better ADA adds carries the extension's small gold diamond, so it reads as an add-on,
+ * not as part of ADA: the side tab, panel titles, the end-of-draft buttons and the top-bar label. */
+.bada-syn-tab::before,
+.bada-syn-title::before,
+.bada-wp-title::before,
+.bada-rf-title::before,
+.bada-summary::before,
+.bada-endbtn::before,
+.bada-nav-mark {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--bada-mark);
+  transform: rotate(45deg);
+}
+.bada-syn-tab::before {
+  margin-bottom: 9px;
+}
+.bada-syn-title::before,
+.bada-wp-title::before,
+.bada-rf-title::before {
+  margin: 0 10px 3px 2px;
+  vertical-align: middle;
+}
+.bada-summary::before,
+.bada-endbtn::before {
+  margin: 0 8px 1px 0;
+  vertical-align: middle;
+}
+.bada-syn-tab:focus-visible,
+.bada-summary:focus-visible,
+.bada-endbtn:focus-visible,
+.bada-reset:focus-visible,
+.bada-nav a:focus-visible {
+  outline: 2px solid var(--bada-gold);
+  outline-offset: 2px;
+}
+
+/* "Better ADA by gitv.xyz" in ADA's top bar: small, muted, system font; brighter on hover. */
+.bada-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, var(--bada-text) 18%, transparent);
+  color: color-mix(in srgb, var(--bada-text) 55%, transparent);
+  font: 500 11px/1 var(--bada-font);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0.8;
+  transition: opacity 0.15s ease;
+}
+.bada-nav:hover {
+  opacity: 1;
+}
+.bada-nav b {
+  color: color-mix(in srgb, var(--bada-gold) 85%, transparent);
+  font-weight: 600;
+}
+.bada-nav a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+.bada-nav a:hover {
+  color: var(--bada-text);
+  border-bottom-color: currentColor;
+}
+@media (max-width: 520px) {
+  .bada-nav .bada-nav-by {
+    display: none;
+  }
 }

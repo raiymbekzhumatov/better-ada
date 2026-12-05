@@ -1,7 +1,7 @@
 /* Better ADA — weapon points at the end of the draft (ADA 5 rules: "Weapon points").
  *
  * On ADA's end-of-draft screen each player has 8 picks in two rows (team 1 = first 4, team 2 =
- * last 4, reordered by drag & drop). A "Оружие" tab opens a panel where each character gets a weapon
+ * last 4, reordered by drag & drop). An "Оружие" button (next to ADA's "Replay") opens a panel where each character gets a weapon
  * (filtered by the character's weapon type) and a refinement R1–R5; points come from the ADA 5
  * weapon points sheet (src/weapons-data.js, columns R1..R5 of "Configuration armes"). Totals per team
  * and per player are checked against the match limit (a number >= 16 or ∞, chosen by the player with
@@ -78,28 +78,49 @@
     return e;
   }
 
+  // ADA's "Replay"/"Rejouer" button: our end-screen buttons sit just before it, in this order:
+  // Оружие, Судья, Итог драфта.
+  function replayButton() {
+    for (const b of document.querySelectorAll('button')) if (/^(Rejouer|Replay)$/.test(b.textContent.trim())) return b;
+    return null;
+  }
+
   function ensureTab(show) {
     if (!show) {
       ui.root?.remove();
       ui.root = null;
       ui.open = false;
+      setPanelFlag('wp', false);
       ui.signature = '';
+      ui.tab?.remove();
+      ui.tab = null;
       return false;
     }
-    if (ui.root?.isConnected) return true;
-    const root = el('div', 'bada-wp-root');
-    const tab = el('button', 'bada-wp-tab', 'Оружие');
-    tab.type = 'button';
-    tab.addEventListener('click', () => {
-      ui.open = !ui.open;
-      ui.signature = '';
-      refresh();
-    });
-    root.append(tab, el('aside', 'bada-wp-panel'));
-    document.body.appendChild(root);
-    ui.root = root;
+    if (!ui.root?.isConnected) {
+      const root = el('div', 'bada-wp-root');
+      root.append(el('aside', 'bada-wp-panel'));
+      document.body.appendChild(root);
+      ui.root = root;
+    }
+    if (!ui.tab) {
+      const tab = el('button', 'bada-endbtn bada-wp-btn', 'Оружие');
+      tab.type = 'button';
+      tab.addEventListener('click', () => {
+        ui.open = !ui.open;
+        if (ui.open) document.dispatchEvent(new CustomEvent('bada-panel', { detail: 'wp' }));
+        ui.signature = '';
+        refresh();
+      });
+      ui.tab = tab;
+    }
+    const replay = replayButton();
+    if (replay) {
+      const anchor = replay.parentElement.querySelector(':scope > .bada-rf-btn, :scope > .bada-summary') ?? replay;
+      if (ui.tab.nextElementSibling !== anchor) anchor.before(ui.tab);
+    } else ui.tab.remove();
     return true;
   }
+
 
   function weaponSelect(type, value, onChange) {
     const select = el('select', 'bada-wp-weapon');
@@ -139,13 +160,24 @@
     return v === 'inf' ? Infinity : Number(v) || null;
   }
 
+  // Players' pseudos from the end screen's avatars (player 1 first), like the referee sheet.
+  function playerName(p) {
+    const names = [];
+    for (const img of document.querySelectorAll('img.MuiAvatar-img')) {
+      const text = img.closest('.MuiAvatar-root')?.parentElement?.textContent.trim();
+      if (text && !names.includes(text)) names.push(text);
+      if (names.length === 2) break;
+    }
+    return names.length === 2 ? names[p] : `Игрок ${p + 1}`;
+  }
+
   function summaryText(teams) {
     const limit = limitValue();
     const lines = [`Очки оружия ADA 5 — лимит ${limit === Infinity ? '∞' : limit ?? '?'}`];
     teams.forEach((picks, p) => {
       const slots = ui.data.players[p];
       const total = picks.reduce((n, name) => n + pointsOf(slots[name]), 0);
-      lines.push('', `Игрок ${p + 1}: ${fmt(total)}${limit && limit !== Infinity ? ` / ${limit}${total > limit ? ' — ПРЕВЫШЕНИЕ' : ' — OK'}` : ''}`);
+      lines.push('', `${playerName(p)}: ${fmt(total)}${limit && limit !== Infinity ? ` / ${limit}${total > limit ? ' — ПРЕВЫШЕНИЕ' : ' — OK'}` : ''}`);
       picks.forEach((name, i) => {
         const s = slots[name];
         const w = s?.weapon ? `${s.weapon} R${s.ref || 1} — ${fmt(pointsOf(s))}` : '—';
@@ -233,7 +265,7 @@
       const pref = { total: null, warn: null, teams: [], pts: new Map() };
       const section = el('section', `bada-wp-player bada-wp-p${p + 1}`);
       const head2 = el('div', 'bada-wp-phead');
-      head2.append(el('span', 'bada-wp-pname', `Игрок ${p + 1}`));
+      head2.append(el('span', 'bada-wp-pname', playerName(p)));
       pref.total = el('span', 'bada-wp-total');
       pref.warn = el('span', 'bada-wp-warn');
       head2.append(pref.total, pref.warn);
@@ -311,10 +343,26 @@
   // ---------- main ----------
   let pendingLoad = '';
 
+  // Only one side panel open at a time (Оружие / Судья): opening another closes this one, and
+  // <html data-bada-panel> lets CSS move the other tabs to the open panel's edge.
+  function setPanelFlag(id, open) {
+    const html = document.documentElement;
+    if (open) {
+      if (html.dataset.badaPanel !== id) html.dataset.badaPanel = id;
+    } else if (html.dataset.badaPanel === id) delete html.dataset.badaPanel;
+  }
+  document.addEventListener('bada-panel', (e) => {
+    if (e.detail === 'wp' || !ui.open) return;
+    ui.open = false;
+    refresh();
+  });
+
   function refresh() {
     const teams = location.pathname.startsWith('/draft') ? readEndScreen() : null;
     if (!ensureTab(!!teams)) return;
     ui.root.classList.toggle('bada-wp-open', ui.open);
+    ui.tab?.classList.toggle('bada-on', ui.open);
+    setPanelFlag('wp', ui.open);
     if (!ui.open) return;
     loadCharTypes();
 

@@ -95,7 +95,6 @@
     const onBox = location.pathname.startsWith('/box');
     if (!onBox) {
       dirty = 0;
-      document.querySelector('.bada-unsaved')?.remove();
       return;
     }
     if (!saved) loadSaved();
@@ -103,23 +102,15 @@
     const editing = !!globalThis.BADA_BOX_EDITING;
     dirty = editing ? countChanges(globalThis.BADA_BOX) : 0;
     const btn = saveButton();
-    if (btn) {
-      btn.classList.toggle('bada-dirty', dirty > 0);
-      btn.title = dirty ? `Не сохранено: ${dirty}` : '';
+    if (!btn) return;
+    btn.classList.toggle('bada-dirty', dirty > 0);
+    // The note sits right of the button (CSS ::after from this attribute), so it never covers the box.
+    const text = dirty ? `Не сохранено: ${dirty} изм.` : '';
+    if ((btn.dataset.badaUnsaved ?? '') !== text) {
+      if (text) btn.dataset.badaUnsaved = text;
+      else delete btn.dataset.badaUnsaved;
+      btn.title = text;
     }
-    let chip = document.querySelector('.bada-unsaved');
-    if (!dirty || !btn) {
-      chip?.remove();
-      return;
-    }
-    if (!chip) {
-      chip = document.createElement('div');
-      chip.className = 'bada-unsaved';
-      chip.setAttribute('role', 'status');
-      document.body.appendChild(chip); // fixed above ADA's save button, outside its layout
-    }
-    const text = `Не сохранено: ${dirty} изм.`;
-    if (chip.textContent !== text) chip.textContent = text;
   }
 
   (globalThis.BADA_HOOKS ??= []).push(update);

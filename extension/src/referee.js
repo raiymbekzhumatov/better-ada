@@ -1,4 +1,4 @@
-/* Better ADA — referee sheet on ADA's end-of-draft screen ("Судья" tab).
+/* Better ADA — referee sheet on ADA's end-of-draft screen ("Судья" button next to ADA's "Replay").
  *
  * Replaces the ADA 5 referee spreadsheet: for both legs (drafts) and both players, the time of each
  * chamber (12-1, 12-2, 12-3, or "not cleared" = 10 min), the number of retries and, from the 4th one,
@@ -45,27 +45,48 @@
     return e;
   }
 
+  // ADA's "Replay"/"Rejouer" button: our end-screen buttons sit just before it, in this order:
+  // Оружие, Судья, Итог драфта.
+  function replayButton() {
+    for (const b of document.querySelectorAll('button')) if (/^(Rejouer|Replay)$/.test(b.textContent.trim())) return b;
+    return null;
+  }
+
   function ensureTab(show) {
     if (!show) {
       ui.root?.remove();
       ui.root = null;
       ui.open = false;
+      setPanelFlag('rf', false);
       ui.built = '';
+      ui.tab?.remove();
+      ui.tab = null;
       return false;
     }
-    if (ui.root?.isConnected) return true;
-    const root = el('div', 'bada-rf-root');
-    const tab = el('button', 'bada-rf-tab', 'Судья');
-    tab.type = 'button';
-    tab.addEventListener('click', () => {
-      ui.open = !ui.open;
-      refresh();
-    });
-    root.append(tab, el('aside', 'bada-rf-panel'));
-    document.body.appendChild(root);
-    ui.root = root;
+    if (!ui.root?.isConnected) {
+      const root = el('div', 'bada-rf-root');
+      root.append(el('aside', 'bada-rf-panel'));
+      document.body.appendChild(root);
+      ui.root = root;
+    }
+    if (!ui.tab) {
+      const tab = el('button', 'bada-endbtn bada-rf-btn', 'Судья');
+      tab.type = 'button';
+      tab.addEventListener('click', () => {
+        ui.open = !ui.open;
+        if (ui.open) document.dispatchEvent(new CustomEvent('bada-panel', { detail: 'rf' }));
+        refresh();
+      });
+      ui.tab = tab;
+    }
+    const replay = replayButton();
+    if (replay) {
+      const anchor = replay.parentElement.querySelector(':scope > .bada-summary') ?? replay;
+      if (ui.tab.nextElementSibling !== anchor) anchor.before(ui.tab);
+    } else ui.tab.remove();
     return true;
   }
+
 
   // Who is P1 in each leg: leg 1 = the P1 of the draft where the sheet was started, leg 2 = swapped.
   function legRoles(leg) {
@@ -317,9 +338,25 @@
   }
 
   let loadingKey = '';
+  // Only one side panel open at a time (Оружие / Судья): opening another closes this one, and
+  // <html data-bada-panel> lets CSS move the other tabs to the open panel's edge.
+  function setPanelFlag(id, open) {
+    const html = document.documentElement;
+    if (open) {
+      if (html.dataset.badaPanel !== id) html.dataset.badaPanel = id;
+    } else if (html.dataset.badaPanel === id) delete html.dataset.badaPanel;
+  }
+  document.addEventListener('bada-panel', (e) => {
+    if (e.detail === 'rf' || !ui.open) return;
+    ui.open = false;
+    refresh();
+  });
+
   function refresh() {
     if (!ensureTab(onEndScreen())) return;
     ui.root.classList.toggle('bada-rf-open', ui.open);
+    ui.tab?.classList.toggle('bada-on', ui.open);
+    setPanelFlag('rf', ui.open);
     if (!ui.open) return;
     const names = readNames();
     const players = [...names].sort((x, y) => x.localeCompare(y));

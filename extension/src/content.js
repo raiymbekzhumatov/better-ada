@@ -868,11 +868,40 @@
         for (const badge of paper.children) if (badge !== img && badge.tagName === 'DIV') setClass(badge, 'bada-bbadge', true);
       }
     }
+    // A pick/ban card whose portrait went away (selection undone, slot reused): drop our card look so
+    // no empty rarity-coloured square stays behind, and hide its pills.
+    for (const paper of document.querySelectorAll('.bada-dcard, .bada-bslot')) {
+      if (paper.querySelector(':scope > img')) continue;
+      for (const cls of ['bada-dcard', 'bada-bslot', 'bada-r4', 'bada-r5']) setClass(paper, cls, false);
+      const info = paper.parentElement?.querySelector(':scope > .bada-dcost');
+      if (info) for (const pill of info.children) setClass(pill, 'bada-hidden', true);
+    }
     // Mark the empty pick slots of known pick columns too (they have no image yet).
     for (const col of document.querySelectorAll('.bada-pickcol')) {
       // (the <hr> between the two pick phases is not a slot)
       for (const slot of col.children) setClass(slot, 'bada-pslot', slot.tagName !== 'HR');
     }
+  }
+
+  // ---------- "Better ADA by gitv.xyz" in ADA's top bar ----------
+  // Appended after ADA's social links (the row that starts with the aspig.gg logo). Small, muted and
+  // in the system font, so it reads as an add-on without competing with ADA's own header.
+  let navLabel = null;
+  function ensureNavLabel() {
+    if (navLabel?.isConnected) return;
+    const row = document.querySelector('a[href="https://aspig.gg/"]')?.parentElement;
+    if (!row) return;
+    navLabel = el('span', 'bada-nav');
+    navLabel.title = 'Better ADA — unofficial extension, not part of ADA';
+    const link = document.createElement('a');
+    link.href = 'https://gitv.xyz';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'gitv.xyz';
+    const by = el('span', 'bada-nav-by');
+    by.append('by ', link);
+    navLabel.append(el('i', 'bada-nav-mark'), el('b', '', 'Better ADA'), by);
+    row.appendChild(navLabel);
   }
 
   function apply() {
@@ -883,6 +912,7 @@
     if (document.documentElement.dataset.badaRules !== rulesFlag) document.documentElement.dataset.badaRules = rulesFlag;
     applyBackground();
     updateResetButton();
+    ensureNavLabel();
     if (location.pathname.startsWith('/waitingRoom') || location.pathname.startsWith('/draft')) {
       ensureSynergyTab(false);
       syncRoomSheet();
@@ -976,7 +1006,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-unsaved, .bada-rf-root, .bada-score, .bada-turn';
+    const OURS = '.bada-syn-root, .bada-nav, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-endbtn, .bada-rf-root, .bada-score, .bada-turn';
     const relevant = mutations.some((m) => {
       const t = m.target;
       // Text changes (characterData) only matter inside ADA's selects (a card's level, the sheet
