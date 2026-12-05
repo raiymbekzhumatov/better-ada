@@ -76,6 +76,13 @@ balancing and joker bans, draft bans, and both teams in their current order with
 cost per character and per team. The data comes from the server's own `update-draft` / `picks-order-pN` events
 (followed by `ws-fix.js`), not from scraping the screen.
 
+## Unsaved box guard ("Ma box")
+
+ADA lets you change your box and leave without saving (the changes are silently lost; it only says "(Modifié)"
+when a sheet is selected). The box on screen is compared with the saved one (ADA's `GET /player`): with unsaved
+changes, "Sauvegarder" glows with "Не сохранено: N изм." above it, closing/reloading the tab asks first, and so do
+ADA's menu links. A missing level counts as 90 (ADA's own comparison flags 90 vs "no level" as a change).
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark

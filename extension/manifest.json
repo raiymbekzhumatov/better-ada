@@ -26,7 +26,8 @@
         "src/content.js",
         "src/weapons-data.js",
         "src/weapons.js",
-        "src/summary.js"
+        "src/summary.js",
+        "src/box-guard.js"
       ],
       "css": [
         "src/content.css",

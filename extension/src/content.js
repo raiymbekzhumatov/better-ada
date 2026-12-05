@@ -874,6 +874,9 @@
       });
     }
     addSynergies(cards);
+    // Shared with box-guard.js (unsaved changes): the box as shown, and whether it's editable ("Ma box").
+    globalThis.BADA_BOX = cards.map((c) => ({ name: c.name, owned: c.owned, constellation: c.constellation, level: c.level }));
+    globalThis.BADA_BOX_EDITING = cards.length > 0 && cards[0].item.querySelector('.MuiToggleButton-root')?.disabled === false;
 
     for (const c of cards) {
       setClass(c.item.parentElement, 'bada-grid', true);
@@ -932,7 +935,7 @@
 
   new MutationObserver((mutations) => {
     // Skip mutations caused only by our own elements (meta pills, synergy panel) and order writes.
-    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary';
+    const OURS = '.bada-syn-root, .bada-meta, .bada-dcost, .bada-limit, .bada-reset, .bada-wp-root, .bada-summary, .bada-unsaved';
     const relevant = mutations.some((m) => {
       const t = m.target;
       // Text changes (characterData) only matter inside ADA's selects (a card's level, the sheet
