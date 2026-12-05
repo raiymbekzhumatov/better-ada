@@ -120,6 +120,7 @@
     if (!payload || typeof payload !== 'object') return;
     if (payload.params && typeof payload.params === 'object') {
       state.solo = !!payload.params.solo;
+      if (document.documentElement) document.documentElement.dataset.badaSolo = state.solo ? '1' : '0';
       if (payload.params.sheet?.name) state.sheetName = payload.params.sheet.name;
     }
     for (const n of [1, 2]) {
@@ -132,8 +133,6 @@
         if (Array.isArray(payload[`bansPlayer${n}`])) state.draft.bans[n] = payload[`bansPlayer${n}`];
       }
       publishDraft();
-
-      if (document.documentElement) document.documentElement.dataset.badaSolo = state.solo ? '1' : '0';
     }
 
     const hasJoker = 'jokerBansPlayer1' in payload || 'jokerBansPlayer2' in payload;

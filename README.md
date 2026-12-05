@@ -163,15 +163,9 @@ The same zip is uploaded at https://addons.mozilla.org/developers/ (manifest dec
 ## Tests
 
 ```bash
-node tests/ws-fix.test.js     # replays ADA socket messages against ws-fix.js
-
-
+node tests/ws-fix.test.js     # replays ADA socket messages against ws-fix.js (joker restore, rules, reset, draft)
 node tests/summary.test.js    # draft summary text
-
-## Tests
-
-```bash
-node tests/referee.test.js    # ADA 5 scoring rules
+node tests/referee.test.js    # ADA 5 scoring rules (retries, forfeits, totals)
 ```
 
 ## Build
@@ -184,11 +178,22 @@ node tests/referee.test.js    # ADA 5 scoring rules
 
 ```
 extension/
-  manifest.json      MV3, same file for Chrome and Firefox
-  src/content.js     box, waiting room and draft: reads cards, computes cost, reorders via CSS `order`
-  src/ws-fix.js      page context: restores joker bans ADA's server drops, enforces the ADA 5 ban rules
-  src/content.css    compact grid, rarity gradients, cost label
-  src/settings.js    shared defaults
-  popup/             settings UI
-  options/           custom background page
+  manifest.json        MV3, same file for Chrome and Firefox
+  src/content.js       box, waiting room and draft: reads cards, computes cost, reorders via CSS `order`;
+                       runs the other scripts' hooks (globalThis.BADA_HOOKS) in the same update pass
+  src/ws-fix.js        page context (MAIN world): joker bans fix, ADA 5 ban rules, pre-ban reset,
+                       role/solo/draft data for the content scripts
+  src/weapons*.js      weapon points panel + data generated from the ADA 5 weapon sheet
+  src/summary.js       end-of-draft summary button
+  src/referee*.js      referee sheet panel + ADA 5 scoring rules
+  src/box-guard.js     unsaved "Ma box" changes guard
+  src/quick-search.js  type anywhere to search
+  src/turn-alert.js    "your turn" banner / tab title
+  src/*.css            styles
+  src/settings.js      shared defaults
+  popup/               settings UI
+  options/             custom background page
+store/                 Chrome Web Store listing, images (store/build-images.sh), dev screenshots
+tools/update-weapons.py  regenerates src/weapons-data.js from the weapon sheet
+tests/                 node tests (no dependencies)
 ```
