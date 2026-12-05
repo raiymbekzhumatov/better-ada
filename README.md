@@ -59,6 +59,13 @@ Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 co
 - Screen = server: after every `balanced-ban` the room is re-read (`get-room`), so ADA's screen ends up exactly as
   the server has it; empty ban sections ADA leaves with only their title are hidden.
 
+## Type to search
+
+Typing a letter anywhere (outside a field, no dialog open) focuses ADA's own "Chercher" field so the browser types
+the letter there — no click needed, handy with the draft timer. Escape clears the search (ADA's clear button). In
+the draft and the waiting room, Enter in the search picks the character when exactly one selectable card is left
+(selection only — "Verrouiller"/"Bannir" is still yours to press).
+
 ## Custom background
 
 "Свой фон…" in the popup opens the options page: pick an image to replace ADA's background art (ADA's dark
