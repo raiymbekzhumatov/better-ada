@@ -106,6 +106,12 @@ into `store/images/` (and `extension/icons/`).
 The same zip is uploaded at https://addons.mozilla.org/developers/ (manifest declares
 `data_collection_permissions: none`, required for new add-ons). See `store/STORE.md` for the listing texts.
 
+## Tests
+
+```bash
+node tests/ws-fix.test.js     # replays ADA socket messages against ws-fix.js
+```
+
 ## Build
 
 ```bash
