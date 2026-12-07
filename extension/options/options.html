@@ -1,26 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html>
   <head>
     <meta charset="utf-8" />
-    <title>Better ADA — фон</title>
+    <title>Better ADA</title>
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
     <main>
-      <h1>Better ADA — свой фон</h1>
-      <p class="hint">
-        Картинка заменяет фон ada.aspig.gg (поверх остаётся затемнение, как у сайта).
-        Только широкоформатные: соотношение сторон от 1.5 до 2.5 (от 3:2 до 21:9).
-        Если картинка уже экрана, она растягивается по ширине и повторяется по высоте;
-        если шире — подгоняется по высоте и обрезается по бокам.
-      </p>
+      <h1 data-i18n="oTitle"></h1>
+      <p class="hint" data-i18n="oHint"></p>
 
       <div class="actions">
         <label class="button">
-          Выбрать картинку…
+          <span data-i18n="oPick"></span>
           <input id="file" type="file" accept="image/*" hidden />
         </label>
-        <button id="reset" type="button" class="button secondary">Вернуть фон сайта</button>
+        <button id="reset" type="button" class="button secondary" data-i18n="oReset"></button>
       </div>
 
       <p id="status" class="status" role="status"></p>
@@ -30,6 +25,8 @@
         <figcaption id="caption"></figcaption>
       </figure>
     </main>
+    <script src="../src/settings.js"></script>
+    <script src="../src/i18n.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

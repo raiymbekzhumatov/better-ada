@@ -87,18 +87,18 @@
       btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'bada-summary';
-      btn.textContent = 'Итог драфта';
-      btn.title = 'Скопировать итог драфта (баны, команды, созвездия, косты) для Discord';
+      btn.textContent = BADA_T('summaryBtn');
+      btn.title = BADA_T('summaryTitle');
       btn.addEventListener('click', async () => {
         const text = summaryText();
         try {
           if (!text) throw new Error('no draft data');
           await navigator.clipboard.writeText(text);
-          btn.textContent = 'Скопировано ✓';
+          btn.textContent = BADA_T('copied');
         } catch {
-          btn.textContent = 'Нет данных драфта';
+          btn.textContent = BADA_T('summaryNoData');
         }
-        setTimeout(() => (btn.textContent = 'Итог драфта'), 1600);
+        setTimeout(() => (btn.textContent = BADA_T('summaryBtn')), 1600);
       });
     }
     if (btn.nextElementSibling !== replay) replay.before(btn);

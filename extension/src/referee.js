@@ -24,7 +24,7 @@
       if (text && !names.includes(text)) names.push(text);
       if (names.length === 2) break;
     }
-    return names.length === 2 ? names : ['Игрок 1', 'Игрок 2'];
+    return names.length === 2 ? names : [BADA_T('player', 1), BADA_T('player', 2)];
   }
 
   const onEndScreen = () =>
@@ -70,7 +70,7 @@
       ui.root = root;
     }
     if (!ui.tab) {
-      const tab = el('button', 'bada-endbtn bada-rf-btn', 'Судья');
+      const tab = el('button', 'bada-endbtn bada-rf-btn', BADA_T('rfBtn'));
       tab.type = 'button';
       tab.addEventListener('click', () => {
         ui.open = !ui.open;
@@ -111,7 +111,7 @@
         refs.legTotal[leg][who].classList.toggle('bada-rf-incomplete', !t.complete);
         const n = Number(data.legs[leg][who].retries) || 0;
         const pen = R.retryPenalty(n, data.legs[leg][who].failed);
-        refs.penalty[leg][who].textContent = n >= 3 ? `+${R.formatTime(pen)}` : n > 0 ? 'бесплатно' : '';
+        refs.penalty[leg][who].textContent = n >= 3 ? `+${R.formatTime(pen)}` : n > 0 ? BADA_T('rfFree') : '';
         refs.failed[leg][who].disabled = n < 4;
       }
       const ta = R.legTotal(playerLeg(leg, 'a')).total;
@@ -124,10 +124,10 @@
     refs.total.diff.textContent = R.formatTime(m.diff);
     const [na, nb] = data.players;
     refs.winner.textContent = m.winner
-      ? `Победа: ${m.winner === 'a' ? na : nb} (на ${R.formatTime(Math.abs(m.diff))})`
+      ? BADA_T('rfWinner', m.winner === 'a' ? na : nb, R.formatTime(Math.abs(m.diff)))
       : m.complete
-        ? 'Ничья'
-        : 'Заполни все комнаты обоих драфтов';
+        ? BADA_T('rfDraw')
+        : BADA_T('rfIncomplete');
     refs.winner.classList.toggle('bada-rf-done', !!m.winner || m.complete);
   }
 
@@ -188,7 +188,7 @@
     const refs = { legTotal: [], legDiff: [], penalty: [], failed: [], total: {}, winner: null };
 
     const head = el('div', 'bada-rf-head');
-    head.append(el('div', 'bada-rf-title', 'Судейский лист'));
+    head.append(el('div', 'bada-rf-title', BADA_T('rfTitle')));
     const close = el('button', 'bada-rf-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => {
@@ -197,14 +197,14 @@
     });
     head.append(close);
     panel.append(head);
-    panel.append(el('div', 'bada-rf-sub', 'Ретраи за драфт: 1–2 бесплатно, 3-й +10 с, с 4-го прибавляется время проваленной попытки. Непройденная комната — 10:00.'));
+    panel.append(el('div', 'bada-rf-sub', BADA_T('rfRules')));
 
     const body = el('div', 'bada-rf-body');
     d.legs.forEach((legData, leg) => {
       const { p1, p2 } = legRoles(leg);
       const sec = el('section', 'bada-rf-leg');
-      sec.append(el('div', 'bada-rf-legtitle', `Драфт ${leg + 1}`));
-      sec.append(el('div', 'bada-rf-order', `Порядок: ${p1} 12-1 → ${p2} 12-1, 12-2 → ${p1} 12-2, 12-3 → ${p2} 12-3`));
+      sec.append(el('div', 'bada-rf-legtitle', BADA_T('rfLeg', leg + 1)));
+      sec.append(el('div', 'bada-rf-order', BADA_T('rfOrder', p1, p2)));
       const table = el('div', 'bada-rf-table');
       table.append(el('div', 'bada-rf-th', ''), el('div', 'bada-rf-th', na), el('div', 'bada-rf-th', nb));
       ROOMS.forEach((room, i) => {
@@ -223,7 +223,7 @@
           const cb = el('input');
           cb.type = 'checkbox';
           cb.checked = r.forfeit;
-          cb.title = 'Не прошёл / сдался — 10:00';
+          cb.title = BADA_T('rfForfeit');
           cb.addEventListener('change', () => {
             r.forfeit = cb.checked;
             input.disabled = cb.checked;
@@ -236,7 +236,7 @@
         }
       });
       // retries
-      table.append(el('div', 'bada-rf-room', 'Ретраи'));
+      table.append(el('div', 'bada-rf-room', BADA_T('rfRetries')));
       refs.penalty[leg] = {};
       refs.failed[leg] = {};
       for (const who of ['a', 'b']) {
@@ -260,8 +260,8 @@
           updateTotals();
         });
         failed.classList.add('bada-rf-failed');
-        failed.placeholder = 'с 4-го';
-        failed.title = 'Суммарное время проваленных попыток, начиная с 4-го ретрая';
+        failed.placeholder = BADA_T('rfFailedPh');
+        failed.title = BADA_T('rfFailedTitle');
         const pen = el('span', 'bada-rf-pen');
         refs.penalty[leg][who] = pen;
         refs.failed[leg][who] = failed;
@@ -269,12 +269,12 @@
         table.append(cell);
       }
       // leg totals
-      table.append(el('div', 'bada-rf-room', 'Итого'));
+      table.append(el('div', 'bada-rf-room', BADA_T('rfTotal')));
       refs.legTotal[leg] = { a: el('div', 'bada-rf-total'), b: el('div', 'bada-rf-total') };
       table.append(refs.legTotal[leg].a, refs.legTotal[leg].b);
       sec.append(table);
       const diff = el('div', 'bada-rf-diff');
-      diff.append(document.createTextNode(`Разница (${na} − ${nb}): `));
+      diff.append(document.createTextNode(BADA_T('rfDiffOf', na, nb)));
       refs.legDiff[leg] = el('b');
       diff.append(refs.legDiff[leg]);
       sec.append(diff);
@@ -282,34 +282,34 @@
     });
 
     const result = el('section', 'bada-rf-result');
-    result.append(el('div', 'bada-rf-legtitle', 'Матч (оба драфта)'));
+    result.append(el('div', 'bada-rf-legtitle', BADA_T('rfMatch')));
     const rt = el('div', 'bada-rf-table');
     refs.total = { a: el('div', 'bada-rf-total'), b: el('div', 'bada-rf-total'), diff: el('b') };
     rt.append(el('div', 'bada-rf-th', ''), el('div', 'bada-rf-th', na), el('div', 'bada-rf-th', nb));
-    rt.append(el('div', 'bada-rf-room', 'Время'), refs.total.a, refs.total.b);
+    rt.append(el('div', 'bada-rf-room', BADA_T('rfTime')), refs.total.a, refs.total.b);
     result.append(rt);
     const diff = el('div', 'bada-rf-diff');
-    diff.append(document.createTextNode('Разница: '), refs.total.diff);
+    diff.append(document.createTextNode(BADA_T('rfDiff')), refs.total.diff);
     refs.winner = el('div', 'bada-rf-winner');
     result.append(diff, refs.winner);
     body.append(result);
     panel.append(body);
 
     const foot = el('div', 'bada-rf-foot');
-    const copy = el('button', 'bada-rf-copy', 'Скопировать для Discord');
+    const copy = el('button', 'bada-rf-copy', BADA_T('copyDiscord'));
     copy.type = 'button';
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(summaryText());
-        copy.textContent = 'Скопировано ✓';
+        copy.textContent = BADA_T('copied');
       } catch {
-        copy.textContent = 'Не удалось скопировать';
+        copy.textContent = BADA_T('copyFailed');
       }
-      setTimeout(() => (copy.textContent = 'Скопировать для Discord'), 1500);
+      setTimeout(() => (copy.textContent = BADA_T('copyDiscord')), 1500);
     });
-    const swap = el('button', 'bada-rf-reset', 'Поменять P1 драфта 1');
+    const swap = el('button', 'bada-rf-reset', BADA_T('rfSwap'));
     swap.type = 'button';
-    swap.title = 'Если лист начат во втором драфте: кто был P1 в первом';
+    swap.title = BADA_T('rfSwapTitle');
     swap.addEventListener('click', () => {
       const [a, b] = ui.data.players;
       ui.data.firstP1 = ui.data.firstP1 === a ? b : a;
@@ -317,10 +317,10 @@
       ui.built = '';
       refresh();
     });
-    const reset = el('button', 'bada-rf-reset', 'Очистить');
+    const reset = el('button', 'bada-rf-reset', BADA_T('clear'));
     reset.type = 'button';
     reset.addEventListener('click', () => {
-      if (!confirm('Очистить судейский лист этого матча?')) return;
+      if (!confirm(BADA_T('rfClearConfirm'))) return;
       ui.data = newMatch(ui.data.players, ui.data.firstP1);
       save();
       ui.built = '';

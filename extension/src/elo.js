@@ -53,12 +53,12 @@
     a.href = `https://gitv.xyz/player/${encodeURIComponent(p.id)}`;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.textContent = `Эло ${p.r}`;
-    const bits = [`gitv.xyz: ${p.n}`, `Эло ${p.r}${p.pk ? ` (пик ${p.pk})` : ''}`];
+    a.textContent = BADA_T('eloPill', p.r);
+    const bits = [`gitv.xyz: ${p.n}`, BADA_T('eloLine', p.r, p.pk)];
     if (p.rk) bits.push(`#${p.rk}`);
-    bits.push(`${p.g} игр`);
-    if (!p.a) bits.push('сейчас неактивен');
-    bits.push(`ник совпадает на ${Math.round(m.score * 100)}%`);
+    bits.push(BADA_T('eloGames', p.g));
+    if (!p.a) bits.push(BADA_T('eloInactive'));
+    bits.push(BADA_T('eloMatch', Math.round(m.score * 100)));
     a.title = bits.join(' · ');
     a.dataset.badaFor = pseudo;
     return a;

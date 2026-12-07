@@ -188,9 +188,9 @@
       chip = document.createElement('div');
       chip.className = 'bada-score';
     }
-    const text = `Счёт бокса: ${score.total}`;
+    const text = BADA_T('boxScore', score.total);
     if (chip.textContent !== text) chip.textContent = text;
-    const title = `${activeSheet?.name ?? 'таблица'}: кост ${score.base} + синергии ${score.syn}`;
+    const title = BADA_T('boxScoreTitle', activeSheet?.name, score.base, score.syn);
     if (chip.title !== title) chip.title = title;
     if (chip.previousElementSibling !== anchor) anchor.after(chip);
   }
@@ -213,7 +213,7 @@
       params.className = 'bada-params';
       const select = document.createElement('select');
       select.className = 'bada-cons';
-      select.title = 'Созвездие';
+      select.title = BADA_T('constellation');
       for (let i = 0; i <= 6; i++) select.append(new Option(`C${i}`, String(i)));
       select.addEventListener('change', () => {
         const item = select.closest('.bada-grid > *');
@@ -254,7 +254,7 @@
         if (sub) parts.push(Object.assign(document.createElement('span'), { className: 'bada-cost-sub', textContent: sub }));
         costEl.replaceChildren(...parts);
       }
-      const title = c.synergy ? `Итого ${c.cost}: ${main} за персонажа + ${c.synergy} за синергии` : `Кост ${c.cost}`;
+      const title = c.synergy ? BADA_T('costWithSyn', c.cost, main, c.synergy) : BADA_T('cost', c.cost);
       if (costEl.title !== title) costEl.title = title;
     }
   }
@@ -286,7 +286,7 @@
     }
     if (syn.root?.isConnected) return true;
     const root = el('div', 'bada-syn-root');
-    const tab = el('button', 'bada-syn-tab', 'Синергии');
+    const tab = el('button', 'bada-syn-tab', BADA_T('synTab'));
     tab.type = 'button';
     tab.addEventListener('click', () => {
       syn.open = !syn.open;
@@ -307,9 +307,9 @@
     for (const side of [s.characterA, s.characterB]) {
       const c = byName.get(side.name);
       const need = side.constellationThreshold ?? 0;
-      if (!c?.owned) reasons.push(`нет ${side.name}`);
-      else if (c.constellation < need) reasons.push(`${side.name}: нужен C${need} (сейчас C${c.constellation})`);
-      else if (c.unavailable) reasons.push(`${side.name} выключен`);
+      if (!c?.owned) reasons.push(BADA_T('synMissing', side.name));
+      else if (c.constellation < need) reasons.push(BADA_T('synNeed', side.name, need, c.constellation));
+      else if (c.unavailable) reasons.push(BADA_T('synOff', side.name));
     }
     return { active: reasons.length === 0, reason: reasons.join(', ') };
   }
@@ -341,10 +341,10 @@
     panel.replaceChildren();
 
     const head = el('div', 'bada-syn-head');
-    head.append(el('div', 'bada-syn-title', 'Синергии'));
+    head.append(el('div', 'bada-syn-title', BADA_T('synTab')));
     const close = el('button', 'bada-syn-close', '×');
     close.type = 'button';
-    close.title = 'Закрыть';
+    close.title = BADA_T('close');
     close.addEventListener('click', () => {
       syn.open = false;
       syn.signature = '';
@@ -354,20 +354,20 @@
     panel.append(head);
 
     if (!activeSheet) {
-      panel.append(el('div', 'bada-syn-empty', 'Загрузка таблицы…'));
+      panel.append(el('div', 'bada-syn-empty', BADA_T('synLoading')));
       return;
     }
 
     const activeCount = list.filter((x) => x.active).length;
     panel.append(
-      el('div', 'bada-syn-sub', `${activeSheet.name} · активно ${activeCount} из ${list.length} · +${activeSum} к счёту`)
+      el('div', 'bada-syn-sub', BADA_T('synSub', activeSheet.name, activeCount, list.length, activeSum))
     );
 
     const filters = el('div', 'bada-syn-filters');
     for (const [value, label] of [
-      ['all', 'Все'],
-      ['mine', 'С моими'],
-      ['active', 'Активные'],
+      ['all', BADA_T('synAll')],
+      ['mine', BADA_T('synMine')],
+      ['active', BADA_T('synActiveFilter')],
     ]) {
       const b = el('button', 'bada-syn-filter' + (syn.filter === value ? ' bada-on' : ''), label);
       b.type = 'button';
@@ -381,7 +381,7 @@
     panel.append(filters);
 
     const ul = el('div', 'bada-syn-list');
-    if (!shown.length) ul.append(el('div', 'bada-syn-empty', 'Ничего нет'));
+    if (!shown.length) ul.append(el('div', 'bada-syn-empty', BADA_T('synNothing')));
     for (const x of shown) {
       const row = el('div', 'bada-syn-row' + (x.active ? ' bada-active' : ''));
       const pair = el('div', 'bada-syn-pair');
@@ -397,14 +397,14 @@
         const meta = el('div', 'bada-syn-meta');
         meta.append(el('div', 'bada-syn-name', side.name));
         const need = side.constellationThreshold ?? 0;
-        meta.append(el('div', 'bada-syn-detail', `${need ? `C${need}+` : 'любой C'} · +${side.value ?? 0}`));
+        meta.append(el('div', 'bada-syn-detail', `${need ? `C${need}+` : BADA_T('synAnyC')} · +${side.value ?? 0}`));
         who.append(img, meta);
         pair.append(who);
       });
       row.append(pair);
       const right = el('div', 'bada-syn-right');
       right.append(el('div', 'bada-syn-bonus', `+${x.bonus}`));
-      right.append(el('div', 'bada-syn-state', x.active ? 'активна' : 'не активна'));
+      right.append(el('div', 'bada-syn-state', x.active ? BADA_T('synIsActive') : BADA_T('synNotActive')));
       row.append(right);
       if (!x.active) row.append(el('div', 'bada-syn-reason', x.reason));
       ul.append(row);
@@ -575,9 +575,9 @@
       chip.className = 'bada-limit';
       grid.appendChild(chip);
     }
-    const label = kind === 'joker' ? 'Джокер-баны' : 'Баны балансировки';
-    const who = side === 'Player 1' ? 'игрок 1' : 'игрок 2';
-    const text = max === 0 ? `${label}: у ${side === 'Player 1' ? 'игрока 1' : 'игрока 2'} их нет` : `${label} · ${who}: ${count} / ${max}`;
+    const label = BADA_T(kind === 'joker' ? 'jokerBans' : 'balancingBans');
+    const n = side === 'Player 1' ? 1 : 2;
+    const text = max === 0 ? BADA_T('limitNone', label, n) : BADA_T('limitCount', label, n, count, max);
     if (chip.textContent !== text) chip.textContent = text;
     setClass(chip, 'bada-limit-none', max === 0);
     setClass(chip, 'bada-limit-full', max > 0 && count >= max);
@@ -626,9 +626,9 @@
         setTimeout(() => (btn.disabled = false), 1500);
       });
     }
-    const label = sides.includes(',') ? 'Сбросить все пребаны' : 'Сбросить мои пребаны';
+    const label = BADA_T(sides.includes(',') ? 'resetAll' : 'resetMine');
     if (btn.textContent !== label) btn.textContent = label;
-    btn.title = 'Убрать все баны балансировки и джокер-баны одним нажатием';
+    btn.title = BADA_T('resetTitle');
     // Right under ADA's ban buttons: their row stretches down to make room for the picker, so the
     // button is placed absolutely inside that row, just below the buttons.
     let col = banButtons[0];
@@ -895,14 +895,14 @@
     const row = document.querySelector('a[href="https://aspig.gg/"]')?.parentElement;
     if (!row) return;
     navLabel = el('span', 'bada-nav');
-    navLabel.title = 'Better ADA — unofficial extension, not part of ADA';
+    navLabel.title = BADA_T('navTitle');
     const link = document.createElement('a');
     link.href = 'https://gitv.xyz';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.className = 'bada-nav-gitv';
-    link.title = 'by gitv.xyz';
-    link.setAttribute('aria-label', 'by gitv.xyz');
+    link.title = BADA_T('navBy');
+    link.setAttribute('aria-label', BADA_T('navBy'));
     navLabel.append(el('i', 'bada-nav-mark'), el('b', '', 'Better ADA'), link);
     row.appendChild(navLabel);
   }
@@ -913,6 +913,9 @@
     // Tell the page-context script (ws-fix.js) whether to enforce the ADA 5 ban rules.
     const rulesFlag = settings.rules ? '1' : '0';
     if (document.documentElement.dataset.badaRules !== rulesFlag) document.documentElement.dataset.badaRules = rulesFlag;
+    // Language for the page-context script too (it has no extension storage).
+    const lang = BADA_I18N.setLang(settings.lang);
+    if (document.documentElement.dataset.badaLang !== lang) document.documentElement.dataset.badaLang = lang;
     applyBackground();
     updateResetButton();
     ensureNavLabel();
@@ -1034,11 +1037,13 @@
   ext.storage.onChanged.addListener((changes, area) => {
     if (area !== 'sync') return;
     for (const [k, { newValue }] of Object.entries(changes)) if (k in BADA_DEFAULTS) settings[k] = newValue ?? BADA_DEFAULTS[k];
+    if ('lang' in changes) BADA_I18N.setLang(settings.lang);
     schedule();
   });
 
   (async () => {
     settings = { ...BADA_DEFAULTS, ...(await ext.storage.sync.get(BADA_DEFAULTS)) };
+    BADA_I18N.setLang(settings.lang);
     schedule();
     await Promise.all([
       getJson('/genshin/characters')

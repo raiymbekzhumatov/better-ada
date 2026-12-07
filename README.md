@@ -2,6 +2,13 @@
 
 Browser extension for https://ada.aspig.gg (Chrome + Firefox, one Manifest V3 codebase).
 
+## Languages
+
+Everything the extension shows (popup, background page, panels, pills, toasts, tooltips, Discord copies of the
+weapon points) is in **Русский, English, Français or Português**: `extension/src/i18n.js` holds the four dictionaries.
+The popup's "Language" picker defaults to the browser's language (English if it's none of the four); open ada tabs
+pick up a new choice fully after a reload. The store name and description are in `extension/_locales`.
+
 ## Features (box page, `/box`)
 
 - **Order by ADA cost**: cost (high → low) → rarity → element (Pyro, Hydro, Geo, Electro, Dendro, Cryo, Anemo) → name.

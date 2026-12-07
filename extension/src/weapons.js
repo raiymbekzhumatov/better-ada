@@ -13,7 +13,6 @@
   const ext = globalThis.browser ?? globalThis.chrome;
   const API = 'https://api.aspig.gg';
   const DRIP_RE = /\/assets\/genshin\/characters\/([^/]+)\/drip\.png/;
-  const TYPE_RU = { Sword: 'меч', Claymore: 'двуручник', Polearm: 'копьё', Bow: 'лук', Catalyst: 'катализатор' };
   const CAT_ORDER = ['5★ DPS', '5★ Support', '5★ Permanent', '4★ DPS', '4★ BP', 'Custom', '4★ Support', 'Gratuite'];
 
   const byName = new Map(BADA_WEAPONS.map((w) => [w.en, w]));
@@ -103,7 +102,7 @@
       ui.root = root;
     }
     if (!ui.tab) {
-      const tab = el('button', 'bada-endbtn bada-wp-btn', 'Оружие');
+      const tab = el('button', 'bada-endbtn bada-wp-btn', BADA_T('wpBtn'));
       tab.type = 'button';
       tab.addEventListener('click', () => {
         ui.open = !ui.open;
@@ -124,7 +123,7 @@
 
   function weaponSelect(type, value, onChange) {
     const select = el('select', 'bada-wp-weapon');
-    select.append(new Option('— оружие —', ''));
+    select.append(new Option(BADA_T('wpNone'), ''));
     const groups = new Map();
     for (const w of BADA_WEAPONS) {
       if (type && w.type !== type) continue;
@@ -138,7 +137,7 @@
       og.label = `${cat} · ${list[0].pts.map(fmt).join(' / ')}`;
       for (const w of list) {
         const label = w.fr && w.fr !== w.en ? `${w.en} — ${w.fr}` : w.en;
-        og.append(new Option(w.reserved ? `${label} (саппорт: ${w.reserved})` : label, w.en));
+        og.append(new Option(w.reserved ? BADA_T('wpSupport', label, w.reserved) : label, w.en));
       }
       select.append(og);
     }
@@ -168,16 +167,16 @@
       if (text && !names.includes(text)) names.push(text);
       if (names.length === 2) break;
     }
-    return names.length === 2 ? names[p] : `Игрок ${p + 1}`;
+    return names.length === 2 ? names[p] : BADA_T('player', p + 1);
   }
 
   function summaryText(teams) {
     const limit = limitValue();
-    const lines = [`Очки оружия ADA 5 — лимит ${limit === Infinity ? '∞' : limit ?? '?'}`];
+    const lines = [BADA_T('wpCopyHead', limit === Infinity ? '∞' : limit ?? '?')];
     teams.forEach((picks, p) => {
       const slots = ui.data.players[p];
       const total = picks.reduce((n, name) => n + pointsOf(slots[name]), 0);
-      lines.push('', `${playerName(p)}: ${fmt(total)}${limit && limit !== Infinity ? ` / ${limit}${total > limit ? ' — ПРЕВЫШЕНИЕ' : ' — OK'}` : ''}`);
+      lines.push('', `${playerName(p)}: ${fmt(total)}${limit && limit !== Infinity ? ` / ${limit}${total > limit ? ` — ${BADA_T('wpCopyOver')}` : ' — OK'}` : ''}`);
       picks.forEach((name, i) => {
         const s = slots[name];
         const w = s?.weapon ? `${s.weapon} R${s.ref || 1} — ${fmt(pointsOf(s))}` : '—';
@@ -202,9 +201,9 @@
       r.total.textContent = `${fmt(total)}${limit === null ? '' : limit === Infinity ? ' / ∞' : ` / ${limit}`}`;
       r.total.classList.toggle('bada-wp-over', over);
       r.total.classList.toggle('bada-wp-ok', !over && limit !== null);
-      r.warn.textContent = over ? `превышение на ${fmt(total - limit)}` : '';
+      r.warn.textContent = over ? BADA_T('wpOver', fmt(total - limit)) : '';
       r.teams.forEach((t) => {
-        t.label.textContent = `Команда ${t.index + 1} · ${fmt(t.names.reduce((n, name) => n + pointsOf(slots[name]), 0))}`;
+        t.label.textContent = BADA_T('wpTeam', t.index + 1, fmt(t.names.reduce((n, name) => n + pointsOf(slots[name]), 0)));
       });
       for (const [name, el] of r.pts) el.textContent = slots[name]?.weapon ? fmt(pointsOf(slots[name])) : '–';
     });
@@ -217,7 +216,7 @@
     const refs = { players: [], limitWarn: null };
 
     const head = el('div', 'bada-wp-head');
-    head.append(el('div', 'bada-wp-title', 'Очки оружия'));
+    head.append(el('div', 'bada-wp-title', BADA_T('wpTitle')));
     const close = el('button', 'bada-wp-close', '×');
     close.type = 'button';
     close.addEventListener('click', () => {
@@ -229,7 +228,7 @@
 
     // Limit (shared by both players).
     const limitRow = el('div', 'bada-wp-limit');
-    limitRow.append(el('span', '', 'Лимит матча'));
+    limitRow.append(el('span', '', BADA_T('wpLimit')));
     const limitInput = el('input', 'bada-wp-limit-input');
     limitInput.type = 'number';
     limitInput.min = '16';
@@ -255,7 +254,7 @@
       save();
       updateTotals(teams);
     });
-    refs.limitWarn = el('span', 'bada-wp-warn', 'по регламенту не меньше 16');
+    refs.limitWarn = el('span', 'bada-wp-warn', BADA_T('wpLimitWarn'));
     limitRow.append(limitInput, infLabel, refs.limitWarn);
     panel.append(limitRow);
 
@@ -285,7 +284,7 @@
           img.alt = '';
           img.loading = 'lazy';
           const who = el('div', 'bada-wp-who');
-          who.append(el('div', 'bada-wp-name', name), el('div', 'bada-wp-type', type ? TYPE_RU[type] ?? type : ''));
+          who.append(el('div', 'bada-wp-name', name), el('div', 'bada-wp-type', type ? BADA_T('weaponTypes')[type] ?? type : ''));
           const pts = el('div', 'bada-wp-pts');
           pref.pts.set(name, pts);
           const onChange = () => {
@@ -315,18 +314,18 @@
     body.scrollTop = scroll;
 
     const foot = el('div', 'bada-wp-foot');
-    const copy = el('button', 'bada-wp-copy', 'Скопировать для Discord');
+    const copy = el('button', 'bada-wp-copy', BADA_T('copyDiscord'));
     copy.type = 'button';
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(summaryText(teams));
-        copy.textContent = 'Скопировано ✓';
+        copy.textContent = BADA_T('copied');
       } catch {
-        copy.textContent = 'Не удалось скопировать';
+        copy.textContent = BADA_T('copyFailed');
       }
-      setTimeout(() => (copy.textContent = 'Скопировать для Discord'), 1500);
+      setTimeout(() => (copy.textContent = BADA_T('copyDiscord')), 1500);
     });
-    const reset = el('button', 'bada-wp-reset', 'Очистить');
+    const reset = el('button', 'bada-wp-reset', BADA_T('clear'));
     reset.type = 'button';
     reset.addEventListener('click', () => {
       ui.data = { limit: ui.data.limit, players: [{}, {}] };

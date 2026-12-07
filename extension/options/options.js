@@ -27,7 +27,7 @@ function showPreview(bg) {
   el.style.backgroundImage = `linear-gradient(#000B, #000B), url("${bg.dataUrl}")`;
   el.style.backgroundSize = `auto, ${size}`;
   el.style.backgroundRepeat = `no-repeat, ${repeat}`;
-  $('caption').textContent = `${bg.width}×${bg.height}, соотношение ${bg.ratio.toFixed(2)} — так он ляжет на экран 16:9`;
+  $('caption').textContent = BADA_T('oCaption', bg.width, bg.height, bg.ratio.toFixed(2));
   $('previewBox').hidden = false;
 }
 
@@ -38,7 +38,7 @@ function loadImage(file) {
     img.onload = () => resolve({ img, url });
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Не удалось открыть файл как картинку.'));
+      reject(new Error(BADA_T('oOpenFailed')));
     };
     img.src = url;
   });
@@ -53,9 +53,9 @@ $('file').addEventListener('change', async () => {
     const ratio = img.naturalWidth / img.naturalHeight;
     if (ratio < MIN_RATIO || ratio > MAX_RATIO) {
       URL.revokeObjectURL(url);
-      const shape = ratio < 1 ? 'вертикальная' : ratio < MIN_RATIO ? 'слишком квадратная' : 'слишком вытянутая';
+      const shape = BADA_T(ratio < 1 ? 'oShapeVertical' : ratio < MIN_RATIO ? 'oShapeSquare' : 'oShapeWide');
       status(
-        `Картинка ${img.naturalWidth}×${img.naturalHeight} (${ratio.toFixed(2)}) ${shape}: нужна широкоформатная, от ${MIN_RATIO} до ${MAX_RATIO} (например 16:9 = 1.78).`,
+        BADA_T('oBadRatio', img.naturalWidth, img.naturalHeight, ratio.toFixed(2), shape, MIN_RATIO, MAX_RATIO),
         'error'
       );
       return;
@@ -70,7 +70,7 @@ $('file').addEventListener('change', async () => {
     const bg = { dataUrl, ratio: width / height, width, height };
     await api.storage.local.set({ bgImage: bg });
     showPreview(bg);
-    status('Фон сохранён. Открытые вкладки ada обновятся сами.', 'ok');
+    status(BADA_T('oSaved'), 'ok');
   } catch (e) {
     status(String(e.message ?? e), 'error');
   }
@@ -79,7 +79,23 @@ $('file').addEventListener('change', async () => {
 $('reset').addEventListener('click', async () => {
   await api.storage.local.remove('bgImage');
   showPreview(null);
-  status('Вернул фон сайта.', 'ok');
+  status(BADA_T('oResetDone'), 'ok');
 });
 
-api.storage.local.get('bgImage').then(({ bgImage }) => showPreview(bgImage));
+function translate() {
+  document.documentElement.lang = BADA_I18N.lang();
+  document.title = BADA_T('oTitle');
+  for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = BADA_T(node.dataset.i18n);
+}
+
+api.storage.sync.get({ lang: BADA_DEFAULTS.lang }).then(({ lang }) => {
+  BADA_I18N.setLang(lang);
+  translate();
+  api.storage.local.get('bgImage').then(({ bgImage }) => showPreview(bgImage));
+});
+api.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync' || !('lang' in changes)) return;
+  BADA_I18N.setLang(changes.lang.newValue);
+  translate();
+  api.storage.local.get('bgImage').then(({ bgImage }) => showPreview(bgImage));
+});

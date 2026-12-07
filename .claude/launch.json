@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "better-ada-dev",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["tools/dev-server.py"],
+      "port": 8765
+    }
+  ]
+}

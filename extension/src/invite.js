@@ -83,7 +83,7 @@
         return;
       }
       drop();
-      toast(`комнаты «${pending.name}» уже нет (закрыта или переименована).`, false);
+      toast(BADA_T('invGone', pending.name), false);
       return;
     }
     join.missingSince = 0;
@@ -106,7 +106,7 @@
     }
     if (create.disabled) {
       // With a name, ADA enables "Créer" once you're logged in with a box.
-      if (!join.hinted) toast(`войди через Discord (и заполни бокс) — потом сам зайду в комнату «${pending.name}».`);
+      if (!join.hinted) toast(BADA_T('invLogin', pending.name));
       join.hinted = true;
       return;
     }
@@ -122,7 +122,7 @@
       join.busy = false;
       if (input.value !== pending.name) return;
       findButton(/^(Créer|Create)$/)?.click();
-      toast(`захожу в комнату «${pending.name}» — потом займи место игрока.`);
+      toast(BADA_T('invJoining', pending.name));
     }, 200);
   }
 
@@ -144,21 +144,19 @@
       pill = document.createElement('button');
       pill.type = 'button';
       pill.className = 'bada-endbtn bada-invite';
-      pill.textContent = 'Пригласить по ссылке';
+      pill.textContent = BADA_T('invPill');
       pill.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(inviteUrl());
-          pill.textContent = 'Ссылка скопирована ✓';
+          pill.textContent = BADA_T('invCopied');
         } catch {
-          prompt('Ссылка-приглашение:', inviteUrl());
+          prompt(BADA_T('invPrompt'), inviteUrl());
         }
-        setTimeout(() => pill && (pill.textContent = 'Пригласить по ссылке'), 1800);
+        setTimeout(() => pill && (pill.textContent = BADA_T('invPill')), 1800);
       });
     }
     const priv = html.dataset.badaRoomPrivate === '1';
-    const title = `Скопировать ссылку: второй игрок с Better ADA откроет её и сразу зайдёт в эту ${
-      priv ? 'приватную ' : ''
-    }комнату. Без расширения — пусть впишет имя комнаты: «${html.dataset.badaRoom}».`;
+    const title = BADA_T('invTitle', priv, html.dataset.badaRoom);
     if (pill.title !== title) pill.title = title;
     if (!pill.isConnected) document.body.appendChild(pill);
     place();

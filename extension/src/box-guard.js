@@ -74,7 +74,7 @@
       if (!a) return;
       const url = new URL(a.href, location.href);
       if (url.origin === location.origin && url.pathname === location.pathname) return;
-      if (!confirm(`В боксе ${dirty} несохранённ${dirty === 1 ? 'ое изменение' : 'ых изменений'}. Уйти без сохранения?`)) {
+      if (!confirm(BADA_T('leaveConfirm', dirty))) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -105,7 +105,7 @@
     if (!btn) return;
     btn.classList.toggle('bada-dirty', dirty > 0);
     // The note sits right of the button (CSS ::after from this attribute), so it never covers the box.
-    const text = dirty ? `Не сохранено: ${dirty} изм.` : '';
+    const text = dirty ? BADA_T('unsaved', dirty) : '';
     if ((btn.dataset.badaUnsaved ?? '') !== text) {
       if (text) btn.dataset.badaUnsaved = text;
       else delete btn.dataset.badaUnsaved;

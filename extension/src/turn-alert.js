@@ -9,7 +9,7 @@
  * Runs from content.js's update pass through globalThis.BADA_HOOKS (no extra MutationObserver).
  */
 (() => {
-  const baseTitle = () => document.title.replace(/^▶ Твой ход — /, '');
+  const baseTitle = () => document.title.replace(/^▶ [^—]+ — /, '');
   let blink = 0;
   let myTurn = false;
 
@@ -19,7 +19,7 @@
       blink = setInterval(() => {
         flip = !flip;
         const t = baseTitle();
-        document.title = flip ? `▶ Твой ход — ${t}` : t;
+        document.title = flip ? `▶ ${BADA_T('turnTitle')} — ${t}` : t;
       }, 900);
     } else if (!on && blink) {
       clearInterval(blink);
@@ -50,7 +50,7 @@
       banner.className = 'bada-turn';
       banner.setAttribute('role', 'status');
     }
-    const text = step.action === 'Ban' ? 'Твой ход: бан' : 'Твой ход: пик';
+    const text = BADA_T(step.action === 'Ban' ? 'turnBan' : 'turnPick');
     if (banner.textContent !== text) banner.textContent = text;
     banner.classList.toggle('bada-turn-ban', step.action === 'Ban');
     banner.classList.toggle('bada-turn-p2', me === 'p2');

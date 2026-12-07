@@ -243,7 +243,7 @@
     setTimeout(() => {
       if (state.resetting) {
         state.resetting = null;
-        toast('Сервер не подтвердил сброс — обнови страницу и проверь баны.');
+        toast(BADA_T('resetNoConfirm'));
       }
     }, 6000);
   }
@@ -252,8 +252,8 @@
     const { sides } = state.resetting;
     const left = sides.filter((n) => state.bans[n].b.length || state.bans[n].j.length);
     state.resetting = null;
-    if (left.length) toast(`Сервер оставил баны у ${left.map((n) => `игрока ${n}`).join(' и ')} — попробуй ещё раз.`);
-    else toast('Пребаны сброшены.', true);
+    if (left.length) toast(BADA_T('resetLeft', left));
+    else toast(BADA_T('resetDone'), true);
   }
 
   document.addEventListener('bada-reset-bans', () => resetPreBans());
@@ -289,23 +289,22 @@
       if (isTraveler(name)) {
         const text =
           kind === 'balancing'
-            ? 'Бан балансировки: Путешественника банить нельзя (правила ADA 5).'
-            : 'Джокер-бан: на Путешественника нельзя (правила ADA 5).';
+            ? BADA_T('ruleTravBalancing')
+            : BADA_T('ruleTravJoker');
         return { text, name };
       }
       if (rarity !== undefined && rarity !== 5) {
         const text =
-          kind === 'balancing' ? `Бан балансировки: только 5★ (${name} — ${rarity}★).` : `Джокер-бан: на 4★ нельзя (${name}).`;
+          kind === 'balancing' ? BADA_T('ruleRarityBalancing', name, rarity) : BADA_T('ruleRarityJoker', name);
         return { text, name };
       }
     }
 
     const max = allowed(kind, side);
     if (max !== null && list.length > max) {
-      const label = kind === 'balancing' ? 'банов балансировки' : 'джокер-банов';
-      const who = side === 'Player 1' ? 'игрока 1' : 'игрока 2';
+      const n = side === 'Player 1' ? 1 : 2;
       // ADA appends the character just clicked at the end of the list.
-      return { text: max === 0 ? `У ${who} нет ${label}.` : `У ${who} только ${max} ${label}.`, name: list.at(-1)?.name };
+      return { text: max === 0 ? BADA_T('ruleNone', kind, n) : BADA_T('ruleMax', kind, n, max), name: list.at(-1)?.name };
     }
     return null;
   }

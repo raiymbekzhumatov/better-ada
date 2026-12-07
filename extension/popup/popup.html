@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html>
   <head>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="popup.css" />
@@ -8,24 +8,30 @@
     <h1>Better ADA</h1>
 
     <label class="field">
-      <span>Ширина карточки: <b id="cardSizeValue"></b></span>
+      <span data-i18n="pLanguage"></span>
+      <select id="lang"></select>
+    </label>
+
+    <label class="field">
+      <span><span data-i18n="pCardSize"></span> <b id="cardSizeValue"></b></span>
       <input id="cardSize" type="range" min="56" max="160" step="4" />
     </label>
 
-    <label class="check"><input id="sort" type="checkbox" /> Сортировка: кост → редкость → элемент</label>
-    <label class="check"><input id="colors" type="checkbox" /> Фон по редкости (5★ / 4★)</label>
-    <label class="check"><input id="costLabel" type="checkbox" /> Кост под карточкой</label>
-    <label class="check"><input id="portraits" type="checkbox" /> Портреты вместо сплеш-артов</label>
-    <label class="check"><input id="draftFilter" type="checkbox" /> Драфт: только персонажи, доступные в этот ход</label>
-    <label class="check"><input id="rules" type="checkbox" /> Не давать нарушать правила банов ADA 5 (число банов, только 5★, без Путешественника)</label>
+    <label class="check"><input id="sort" type="checkbox" /> <span data-i18n="pSort"></span></label>
+    <label class="check"><input id="colors" type="checkbox" /> <span data-i18n="pColors"></span></label>
+    <label class="check"><input id="costLabel" type="checkbox" /> <span data-i18n="pCostLabel"></span></label>
+    <label class="check"><input id="portraits" type="checkbox" /> <span data-i18n="pPortraits"></span></label>
+    <label class="check"><input id="draftFilter" type="checkbox" /> <span data-i18n="pDraftFilter"></span></label>
+    <label class="check"><input id="rules" type="checkbox" /> <span data-i18n="pRules"></span></label>
 
-    <label class="check"><input id="elo" type="checkbox" /> Эло игроков с gitv.xyz (если ник совпадает на 90%+)</label>
+    <label class="check"><input id="elo" type="checkbox" /> <span data-i18n="pElo"></span></label>
 
-    <button id="bg" type="button" class="bgbtn">Свой фон…</button>
+    <button id="bg" type="button" class="bgbtn" data-i18n="pBg"></button>
 
-    <p class="status">Косты берутся из таблицы, выбранной на странице «Ma box» (на «Ma box» — первая активная таблица).</p>
+    <p class="status" data-i18n="pSheetNote"></p>
     <p id="status" class="status"></p>
     <script src="../src/settings.js"></script>
+    <script src="../src/i18n.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

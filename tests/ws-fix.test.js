@@ -48,6 +48,7 @@ function setup(extra = {}) {
     String,
     Number,
     Array,
+    BADA_T: require('../extension/src/i18n.js').t, // loaded before ws-fix.js in the page (manifest)
   };
   Object.assign(g, extra);
   g.XMLHttpRequest.prototype = { open() {} };
