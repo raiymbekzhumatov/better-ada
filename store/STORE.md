@@ -7,7 +7,7 @@ Upload: `dist/better-ada-<version>.zip` (run `./scripts/build.sh`). Images: `sto
 |---|---|
 | Name | Better ADA |
 | Category | Tools (or Fun) |
-| Language | English (add Russian/French as extra listings if you want) |
+| Language | English (the extension itself is in English, Russian, French and Portuguese; name and description are translated in `extension/_locales`) |
 | Icon | `store/images/icon-128.png` (same as `extension/icons/icon128.png`) |
 | Screenshots | `store/images/screenshot-1.png` … `screenshot-5.png` (1280×800) |
 | Small promo tile | `store/images/promo-small-440x280.png` |
